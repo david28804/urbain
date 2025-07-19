@@ -1,0 +1,132 @@
+commune,taux_chomage,revenu_moyen,acces_education,acces_sante,adresse
+Bandalungwa,35,Faible,52,45,Avenue de la Justice
+Bandalungwa,42,Faible,48,42,Avenue de la Justice
+Bandalungwa,38,Faible,50,44,Avenue de la Justice
+Bandalungwa,45,Faible,45,40,Avenue de la Justice
+Bandalungwa,32,Faible,55,48,Avenue de la Justice
+Bandalungwa,40,Faible,49,43,Avenue de la Paix
+Bandalungwa,35,Faible,53,46,Avenue de la Paix
+Bandalungwa,48,Faible,42,38,Avenue de la Paix
+Bandalungwa,30,Faible,58,50,Avenue de la Paix
+Bandalungwa,44,Faible,47,41,Avenue de la Paix
+Bandalungwa,36,Faible,51,45,Avenue du Commerce
+Bandalungwa,41,Faible,48,43,Avenue du Commerce
+Bandalungwa,33,Faible,56,49,Avenue du Commerce
+Bandalungwa,46,Faible,44,39,Avenue du Commerce
+Bandalungwa,37,Faible,52,46,Avenue du Commerce
+Bandalungwa,39,Faible,50,44,Avenue de l'Industrie
+Bandalungwa,43,Faible,46,40,Avenue de l'Industrie
+Bandalungwa,31,Faible,57,50,Avenue de l'Industrie
+Bandalungwa,47,Faible,43,38,Avenue de l'Industrie
+Bandalungwa,34,Faible,54,47,Avenue de l'Industrie
+Bandalungwa,38,Faible,51,45,Avenue de la Gare
+Bandalungwa,42,Faible,48,42,Avenue de la Gare
+Bandalungwa,29,Faible,59,51,Avenue de la Gare
+Bandalungwa,45,Faible,45,39,Avenue de la Gare
+Bandalungwa,35,Faible,53,46,Avenue de la Gare
+Bandalungwa,40,Faible,49,43,Avenue du Marché
+Bandalungwa,44,Faible,47,41,Avenue du Marché
+Bandalungwa,32,Faible,56,49,Avenue du Marché
+Bandalungwa,46,Faible,44,38,Avenue du Marché
+Bandalungwa,36,Faible,52,45,Avenue du Marché
+Bandalungwa,41,Faible,48,42,Avenue de l'École
+Bandalungwa,33,Faible,57,50,Avenue de l'École
+Bandalungwa,47,Faible,43,39,Avenue de l'École
+Bandalungwa,37,Faible,53,46,Avenue de l'École
+Bandalungwa,39,Faible,50,44,Avenue de l'École
+Bandalungwa,43,Faible,46,40,Avenue de l'Hôpital
+Bandalungwa,31,Faible,58,51,Avenue de l'Hôpital
+Bandalungwa,45,Faible,44,38,Avenue de l'Hôpital
+Bandalungwa,34,Faible,54,47,Avenue de l'Hôpital
+Bandalungwa,38,Faible,51,45,Avenue de l'Hôpital
+Bandalungwa,42,Faible,48,42,Avenue de la Poste
+Bandalungwa,29,Faible,59,52,Avenue de la Poste
+Bandalungwa,46,Faible,45,39,Avenue de la Poste
+Bandalungwa,35,Faible,53,46,Avenue de la Poste
+Bandalungwa,40,Faible,49,43,Avenue de la Poste
+Bandalungwa,44,Faible,47,41,Avenue de la Banque
+Bandalungwa,32,Faible,56,49,Avenue de la Banque
+Bandalungwa,47,Faible,43,38,Avenue de la Banque
+Bandalungwa,36,Faible,52,45,Avenue de la Banque
+Bandalungwa,41,Faible,48,42,Avenue de la Banque
+Bandalungwa,33,Faible,57,50,Avenue de l'Église
+Bandalungwa,45,Faible,44,39,Avenue de l'Église
+Bandalungwa,37,Faible,53,46,Avenue de l'Église
+Bandalungwa,39,Faible,50,44,Avenue de l'Église
+Bandalungwa,43,Faible,46,40,Avenue de l'Église
+Bandalungwa,31,Faible,58,51,Avenue de la Mosquée
+Bandalungwa,46,Faible,44,38,Avenue de la Mosquée
+Bandalungwa,34,Faible,54,47,Avenue de la Mosquée
+Bandalungwa,38,Faible,51,45,Avenue de la Mosquée
+Bandalungwa,42,Faible,48,42,Avenue de la Mosquée
+Bandalungwa,29,Faible,59,52,Avenue de la Police
+Bandalungwa,47,Faible,43,38,Avenue de la Police
+Bandalungwa,35,Faible,53,46,Avenue de la Police
+Bandalungwa,40,Faible,49,43,Avenue de la Police
+Bandalungwa,44,Faible,47,41,Avenue de la Police
+Bandalungwa,32,Faible,56,49,Avenue du Stade
+Bandalungwa,45,Faible,44,39,Avenue du Stade
+Bandalungwa,36,Faible,52,45,Avenue du Stade
+Bandalungwa,41,Faible,48,42,Avenue du Stade
+Bandalungwa,33,Faible,57,50,Avenue du Stade
+Bandalungwa,47,Faible,43,38,Avenue du Stade
+Bandalungwa,37,Faible,53,46,Avenue de la Station
+Bandalungwa,39,Faible,50,44,Avenue de la Station
+Bandalungwa,43,Faible,46,40,Avenue de la Station
+Bandalungwa,31,Faible,58,51,Avenue de la Station
+Bandalungwa,46,Faible,44,38,Avenue de la Station
+Bandalungwa,34,Faible,54,47,Avenue du Parc
+Bandalungwa,38,Faible,51,45,Avenue du Parc
+Bandalungwa,42,Faible,48,42,Avenue du Parc
+Bandalungwa,29,Faible,59,52,Avenue du Parc
+Bandalungwa,47,Faible,43,38,Avenue du Parc
+Bandalungwa,35,Faible,53,46,Avenue de la Bibliothèque
+Bandalungwa,40,Faible,49,43,Avenue de la Bibliothèque
+Bandalungwa,44,Faible,47,41,Avenue de la Bibliothèque
+Bandalungwa,32,Faible,56,49,Avenue de la Bibliothèque
+Bandalungwa,45,Faible,44,39,Avenue de la Bibliothèque
+Bandalungwa,36,Faible,52,45,Avenue du Théâtre
+Bandalungwa,41,Faible,48,42,Avenue du Théâtre
+Bandalungwa,33,Faible,57,50,Avenue du Théâtre
+Bandalungwa,47,Faible,43,38,Avenue du Théâtre
+Bandalungwa,37,Faible,53,46,Avenue du Théâtre
+Bandalungwa,39,Faible,50,44,Avenue du Cinéma
+Bandalungwa,43,Faible,46,40,Avenue du Cinéma
+Bandalungwa,31,Faible,58,51,Avenue du Cinéma
+Bandalungwa,46,Faible,44,38,Avenue du Cinéma
+Bandalungwa,34,Faible,54,47,Avenue du Cinéma
+Bandalungwa,38,Faible,51,45,Avenue de la Pharmacie
+Bandalungwa,42,Faible,48,42,Avenue de la Pharmacie
+Bandalungwa,29,Faible,59,52,Avenue de la Pharmacie
+Bandalungwa,47,Faible,43,38,Avenue de la Pharmacie
+Bandalungwa,35,Faible,53,46,Avenue de la Pharmacie
+Bandalungwa,40,Faible,49,43,Avenue de la Clinique
+Bandalungwa,44,Faible,47,41,Avenue de la Clinique
+Bandalungwa,32,Faible,56,49,Avenue de la Clinique
+Bandalungwa,45,Faible,44,39,Avenue de la Clinique
+Bandalungwa,36,Faible,52,45,Avenue de la Clinique
+Bandalungwa,41,Faible,48,42,Avenue de l'Université
+Bandalungwa,33,Faible,57,50,Avenue de l'Université
+Bandalungwa,47,Faible,43,38,Avenue de l'Université
+Bandalungwa,37,Faible,53,46,Avenue de l'Université
+Bandalungwa,39,Faible,50,44,Avenue de l'Université
+Bandalungwa,43,Faible,46,40,Avenue du Lycée
+Bandalungwa,31,Faible,58,51,Avenue du Lycée
+Bandalungwa,46,Faible,44,38,Avenue du Lycée
+Bandalungwa,34,Faible,54,47,Avenue du Lycée
+Bandalungwa,38,Faible,51,45,Avenue du Lycée
+Bandalungwa,42,Faible,48,42,Avenue de l'École Primaire
+Bandalungwa,29,Faible,59,52,Avenue de l'École Primaire
+Bandalungwa,47,Faible,43,38,Avenue de l'École Primaire
+Bandalungwa,35,Faible,53,46,Avenue de l'École Primaire
+Bandalungwa,40,Faible,49,43,Avenue de l'École Primaire
+Bandalungwa,44,Faible,47,41,Avenue de la Maternelle
+Bandalungwa,32,Faible,56,49,Avenue de la Maternelle
+Bandalungwa,45,Faible,44,39,Avenue de la Maternelle
+Bandalungwa,36,Faible,52,45,Avenue de la Maternelle
+Bandalungwa,41,Faible,48,42,Avenue de la Maternelle
+Bandalungwa,33,Faible,57,50,Avenue de la Crèche
+Bandalungwa,47,Faible,43,38,Avenue de la Crèche
+Bandalungwa,37,Faible,53,46,Avenue de la Crèche
+Bandalungwa,39,Faible,50,44,Avenue de la Crèche
+Bandalungwa,43,Faible,46,40,Avenue de la Crèche 

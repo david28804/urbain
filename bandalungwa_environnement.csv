@@ -1,0 +1,131 @@
+commune,niveau_dechets,zone_inondable,pollution_sonore,pollution_visuelle,adresse
+Bandalungwa,Élevé,true,true,true,Avenue de la Justice
+Bandalungwa,Élevé,true,true,false,Avenue de la Justice
+Bandalungwa,Élevé,false,true,true,Avenue de la Justice
+Bandalungwa,Élevé,true,false,true,Avenue de la Justice
+Bandalungwa,Élevé,false,false,true,Avenue de la Justice
+Bandalungwa,Élevé,true,true,true,Avenue de la Paix
+Bandalungwa,Élevé,true,true,false,Avenue de la Paix
+Bandalungwa,Élevé,false,true,true,Avenue de la Paix
+Bandalungwa,Élevé,true,false,true,Avenue de la Paix
+Bandalungwa,Élevé,false,false,true,Avenue de la Paix
+Bandalungwa,Élevé,true,true,true,Avenue du Commerce
+Bandalungwa,Élevé,true,true,false,Avenue du Commerce
+Bandalungwa,Élevé,false,true,true,Avenue du Commerce
+Bandalungwa,Élevé,true,false,true,Avenue du Commerce
+Bandalungwa,Élevé,false,false,true,Avenue du Commerce
+Bandalungwa,Élevé,true,true,true,Avenue de l'Industrie
+Bandalungwa,Élevé,true,true,false,Avenue de l'Industrie
+Bandalungwa,Élevé,false,true,true,Avenue de l'Industrie
+Bandalungwa,Élevé,true,false,true,Avenue de l'Industrie
+Bandalungwa,Élevé,false,false,true,Avenue de l'Industrie
+Bandalungwa,Élevé,true,true,true,Avenue de la Gare
+Bandalungwa,Élevé,true,true,false,Avenue de la Gare
+Bandalungwa,Élevé,false,true,true,Avenue de la Gare
+Bandalungwa,Élevé,true,false,true,Avenue de la Gare
+Bandalungwa,Élevé,false,false,true,Avenue de la Gare
+Bandalungwa,Élevé,true,true,true,Avenue du Marché
+Bandalungwa,Élevé,true,true,false,Avenue du Marché
+Bandalungwa,Élevé,false,true,true,Avenue du Marché
+Bandalungwa,Élevé,true,false,true,Avenue du Marché
+Bandalungwa,Élevé,false,false,true,Avenue du Marché
+Bandalungwa,Élevé,true,true,true,Avenue de l'École
+Bandalungwa,Élevé,true,true,false,Avenue de l'École
+Bandalungwa,Élevé,false,true,true,Avenue de l'École
+Bandalungwa,Élevé,true,false,true,Avenue de l'École
+Bandalungwa,Élevé,false,false,true,Avenue de l'École
+Bandalungwa,Élevé,true,true,true,Avenue de l'Hôpital
+Bandalungwa,Élevé,true,true,false,Avenue de l'Hôpital
+Bandalungwa,Élevé,false,true,true,Avenue de l'Hôpital
+Bandalungwa,Élevé,true,false,true,Avenue de l'Hôpital
+Bandalungwa,Élevé,false,false,true,Avenue de l'Hôpital
+Bandalungwa,Élevé,true,true,true,Avenue de la Poste
+Bandalungwa,Élevé,true,true,false,Avenue de la Poste
+Bandalungwa,Élevé,false,true,true,Avenue de la Poste
+Bandalungwa,Élevé,true,false,true,Avenue de la Poste
+Bandalungwa,Élevé,false,false,true,Avenue de la Poste
+Bandalungwa,Élevé,true,true,true,Avenue de la Banque
+Bandalungwa,Élevé,true,true,false,Avenue de la Banque
+Bandalungwa,Élevé,false,true,true,Avenue de la Banque
+Bandalungwa,Élevé,true,false,true,Avenue de la Banque
+Bandalungwa,Élevé,false,false,true,Avenue de la Banque
+Bandalungwa,Élevé,true,true,true,Avenue de l'Église
+Bandalungwa,Élevé,true,true,false,Avenue de l'Église
+Bandalungwa,Élevé,false,true,true,Avenue de l'Église
+Bandalungwa,Élevé,true,false,true,Avenue de l'Église
+Bandalungwa,Élevé,false,false,true,Avenue de l'Église
+Bandalungwa,Élevé,true,true,true,Avenue de la Mosquée
+Bandalungwa,Élevé,true,true,false,Avenue de la Mosquée
+Bandalungwa,Élevé,false,true,true,Avenue de la Mosquée
+Bandalungwa,Élevé,true,false,true,Avenue de la Mosquée
+Bandalungwa,Élevé,false,false,true,Avenue de la Mosquée
+Bandalungwa,Élevé,true,true,true,Avenue de la Police
+Bandalungwa,Élevé,true,true,false,Avenue de la Police
+Bandalungwa,Élevé,false,true,true,Avenue de la Police
+Bandalungwa,Élevé,true,false,true,Avenue de la Police
+Bandalungwa,Élevé,false,false,true,Avenue de la Police
+Bandalungwa,Élevé,true,true,true,Avenue du Stade
+Bandalungwa,Élevé,true,true,false,Avenue du Stade
+Bandalungwa,Élevé,false,true,true,Avenue du Stade
+Bandalungwa,Élevé,true,false,true,Avenue du Stade
+Bandalungwa,Élevé,false,false,true,Avenue du Stade
+Bandalungwa,Élevé,true,true,true,Avenue de la Station
+Bandalungwa,Élevé,true,true,false,Avenue de la Station
+Bandalungwa,Élevé,false,true,true,Avenue de la Station
+Bandalungwa,Élevé,true,false,true,Avenue de la Station
+Bandalungwa,Élevé,false,false,true,Avenue de la Station
+Bandalungwa,Élevé,true,true,true,Avenue du Parc
+Bandalungwa,Élevé,true,true,false,Avenue du Parc
+Bandalungwa,Élevé,false,true,true,Avenue du Parc
+Bandalungwa,Élevé,true,false,true,Avenue du Parc
+Bandalungwa,Élevé,false,false,true,Avenue du Parc
+Bandalungwa,Élevé,true,true,true,Avenue de la Bibliothèque
+Bandalungwa,Élevé,true,true,false,Avenue de la Bibliothèque
+Bandalungwa,Élevé,false,true,true,Avenue de la Bibliothèque
+Bandalungwa,Élevé,true,false,true,Avenue de la Bibliothèque
+Bandalungwa,Élevé,false,false,true,Avenue de la Bibliothèque
+Bandalungwa,Élevé,true,true,true,Avenue du Théâtre
+Bandalungwa,Élevé,true,true,false,Avenue du Théâtre
+Bandalungwa,Élevé,false,true,true,Avenue du Théâtre
+Bandalungwa,Élevé,true,false,true,Avenue du Théâtre
+Bandalungwa,Élevé,false,false,true,Avenue du Théâtre
+Bandalungwa,Élevé,true,true,true,Avenue du Cinéma
+Bandalungwa,Élevé,true,true,false,Avenue du Cinéma
+Bandalungwa,Élevé,false,true,true,Avenue du Cinéma
+Bandalungwa,Élevé,true,false,true,Avenue du Cinéma
+Bandalungwa,Élevé,false,false,true,Avenue du Cinéma
+Bandalungwa,Élevé,true,true,true,Avenue de la Pharmacie
+Bandalungwa,Élevé,true,true,false,Avenue de la Pharmacie
+Bandalungwa,Élevé,false,true,true,Avenue de la Pharmacie
+Bandalungwa,Élevé,true,false,true,Avenue de la Pharmacie
+Bandalungwa,Élevé,false,false,true,Avenue de la Pharmacie
+Bandalungwa,Élevé,true,true,true,Avenue de la Clinique
+Bandalungwa,Élevé,true,true,false,Avenue de la Clinique
+Bandalungwa,Élevé,false,true,true,Avenue de la Clinique
+Bandalungwa,Élevé,true,false,true,Avenue de la Clinique
+Bandalungwa,Élevé,false,false,true,Avenue de la Clinique
+Bandalungwa,Élevé,true,true,true,Avenue de l'Université
+Bandalungwa,Élevé,true,true,false,Avenue de l'Université
+Bandalungwa,Élevé,false,true,true,Avenue de l'Université
+Bandalungwa,Élevé,true,false,true,Avenue de l'Université
+Bandalungwa,Élevé,false,false,true,Avenue de l'Université
+Bandalungwa,Élevé,true,true,true,Avenue du Lycée
+Bandalungwa,Élevé,true,true,false,Avenue du Lycée
+Bandalungwa,Élevé,false,true,true,Avenue du Lycée
+Bandalungwa,Élevé,true,false,true,Avenue du Lycée
+Bandalungwa,Élevé,false,false,true,Avenue du Lycée
+Bandalungwa,Élevé,true,true,true,Avenue de l'École Primaire
+Bandalungwa,Élevé,true,true,false,Avenue de l'École Primaire
+Bandalungwa,Élevé,false,true,true,Avenue de l'École Primaire
+Bandalungwa,Élevé,true,false,true,Avenue de l'École Primaire
+Bandalungwa,Élevé,false,false,true,Avenue de l'École Primaire
+Bandalungwa,Élevé,true,true,true,Avenue de la Maternelle
+Bandalungwa,Élevé,true,true,false,Avenue de la Maternelle
+Bandalungwa,Élevé,false,true,true,Avenue de la Maternelle
+Bandalungwa,Élevé,true,false,true,Avenue de la Maternelle
+Bandalungwa,Élevé,false,false,true,Avenue de la Maternelle
+Bandalungwa,Élevé,true,true,true,Avenue de la Crèche
+Bandalungwa,Élevé,true,true,false,Avenue de la Crèche
+Bandalungwa,Élevé,false,true,true,Avenue de la Crèche
+Bandalungwa,Élevé,true,false,true,Avenue de la Crèche
+Bandalungwa,Élevé,false,false,true,Avenue de la Crèche 
