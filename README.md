@@ -18,6 +18,8 @@ urbain/
 ├── index.html      # Page unique : connexion + dashboard
 ├── app.js          # Logique : lecture CSV, calculs, import, décisions
 ├── styles.css      # Styles complémentaires à Tailwind
+├── logo.svg        # Icône de l'onglet du navigateur
+├── apple-touch-icon.png  # Icône d'écran d'accueil (iPhone)
 └── exemples/       # CSV de TEST (non chargés automatiquement)
 ```
 
