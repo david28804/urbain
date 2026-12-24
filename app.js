@@ -14,9 +14,9 @@
     const COMPTE = { username: 'admin', password: '123456789' };
 
     const SECTEURS = {
-        infrastructure: { label: 'Infrastructure', icon: 'fa-road',  color: 'text-blue-600',   fichier: 'kimbanseke_infra.csv' },
-        social:         { label: 'Social',         icon: 'fa-users', color: 'text-green-600',  fichier: 'kimbanseke_social.csv' },
-        environnement:  { label: 'Environnement',  icon: 'fa-leaf',  color: 'text-orange-600', fichier: 'kimbanseke_environnement.csv' },
+        infrastructure: { label: 'Infrastructure', icon: 'fa-road',  couleur: 'var(--infra)',  fichier: 'kimbanseke_infra.csv' },
+        social:         { label: 'Social',         icon: 'fa-users', couleur: 'var(--social)', fichier: 'kimbanseke_social.csv' },
+        environnement:  { label: 'Environnement',  icon: 'fa-leaf',  couleur: 'var(--env)',    fichier: 'kimbanseke_environnement.csv' },
     };
 
     // Indicateurs par secteur.
@@ -47,17 +47,17 @@
     //  plusEstMieux = false : <  bon -> niveau 0, <  moyen -> niveau 1, sinon niveau 2
     // libelles = [niveau 0 (bon), niveau 1 (moyen), niveau 2 (mauvais)]
     const DECISIONS = [
-        { secteur: 'infrastructure', indicateur: 'routes',             titre: 'Infrastructure (Routes)',
+        { secteur: 'infrastructure', indicateur: 'routes',             titre: 'Routes en bon état',
           plusEstMieux: true,  bon: 70, moyen: 50, libelles: ['Bon', 'Moyen', 'Mauvais'] },
-        { secteur: 'social',         indicateur: 'taux_chomage',       titre: 'Social (Taux de chômage)',
+        { secteur: 'social',         indicateur: 'taux_chomage',       titre: 'Taux de chômage',
           plusEstMieux: false, bon: 50, moyen: 70, libelles: ['Peu de chômeurs', 'Chômage modéré', 'Chômage élevé'] },
-        { secteur: 'environnement',  indicateur: 'zone_inondable',     titre: 'Environnement (Zone inondable)',
+        { secteur: 'environnement',  indicateur: 'zone_inondable',     titre: 'Zones inondables',
           plusEstMieux: false, bon: 50, moyen: 70, libelles: ["Faible risque d'inondation", 'Risque modéré', 'Risque élevé'] },
-        { secteur: 'infrastructure', indicateur: 'batiments_vetustes', titre: 'Infrastructure (Bâtiments vétustes)',
+        { secteur: 'infrastructure', indicateur: 'batiments_vetustes', titre: 'Bâtiments vétustes',
           plusEstMieux: false, bon: 50, moyen: 70, libelles: ['Bon', 'Moyen', 'Mauvais'] },
-        { secteur: 'social',         indicateur: 'acces_sante',        titre: 'Social (Accès à la santé)',
+        { secteur: 'social',         indicateur: 'acces_sante',        titre: 'Accès à la santé',
           plusEstMieux: true,  bon: 70, moyen: 50, libelles: ['Bon accès', 'Accès moyen', 'Accès insuffisant'] },
-        { secteur: 'environnement',  indicateur: 'pollution_sonore',   titre: 'Environnement (Pollution sonore)',
+        { secteur: 'environnement',  indicateur: 'pollution_sonore',   titre: 'Pollution sonore',
           plusEstMieux: false, bon: 50, moyen: 70, libelles: ['Faible', 'Modérée', 'Élevée'] },
     ];
 
@@ -206,26 +206,28 @@
         return date.toLocaleDateString('fr-FR') + ' ' + date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
     }
 
-    function evaluer(decision, valeur) {
-        if (valeur === null) return ['bg-gray-100 text-gray-600', 'Données manquantes'];
-        const niveau = decision.plusEstMieux
+    // Niveau d'une décision : 0 bon, 1 moyen, 2 mauvais, null si pas de valeur
+    function niveauDecision(decision, valeur) {
+        if (valeur === null) return null;
+        return decision.plusEstMieux
             ? (valeur >= decision.bon ? 0 : valeur >= decision.moyen ? 1 : 2)
             : (valeur < decision.bon ? 0 : valeur < decision.moyen ? 1 : 2);
-        const classes = ['bg-green-100 text-green-800', 'bg-yellow-100 text-yellow-800', 'bg-red-100 text-red-800'];
-        return [classes[niveau], decision.libelles[niveau]];
     }
 
-    function ligneInfo(libelle, valeur) {
-        return `<div class="flex justify-between gap-4"><span>${libelle} :</span><span class="font-semibold text-right">${valeur}</span></div>`;
+    const COULEURS_NIVEAU = ['var(--bon)', 'var(--moyen)', 'var(--mauvais)'];
+    // [singulier, pluriel]
+    const LIBELLES_RESUME = [['indicateur bon', 'indicateurs bons'], ['à surveiller', 'à surveiller'], ['alerte', 'alertes']];
+
+    function barre(valeur) {
+        const largeur = valeur === null ? 0 : Math.max(0, Math.min(100, valeur));
+        return `<div class="barre"><div style="width:${largeur}%"></div></div>`;
     }
 
     function afficherMessage(texte, type) {
+        const icones = { succes: 'fa-circle-check', erreur: 'fa-triangle-exclamation' };
         const boite = $('message');
-        const succes = type === 'succes';
-        boite.className = 'mx-8 mt-6 p-4 rounded-lg ' + (succes
-            ? 'bg-green-100 border border-green-400 text-green-700'
-            : 'bg-red-100 border border-red-400 text-red-700');
-        boite.innerHTML = `<i class="fas ${succes ? 'fa-check-circle' : 'fa-exclamation-triangle'} mr-2"></i>${echapper(texte)}`;
+        boite.className = 'bandeau ' + type;
+        boite.innerHTML = `<i class="fas ${icones[type]}"></i><span>${echapper(texte)}</span>`;
     }
 
     function rendre() {
@@ -243,66 +245,91 @@
             } : null;
         }
 
-        // Cartes de métriques
+        // Cartes d'indicateurs
         $('cartes-metriques').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => `
-            <div class="metric-card rounded-xl p-6 card-hover">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-800">${s.label}</h3>
-                    <i class="fas ${s.icon} ${s.color} text-2xl"></i>
+            <div class="carte" style="--c:${s.couleur}">
+                <div class="carte-entete">
+                    <span class="icone-secteur"><i class="fas ${s.icon}"></i></span>
+                    <div>
+                        <h3>${s.label}</h3>
+                        <p>${infos[secteur] ? infos[secteur].lignes + ' enregistrements' : 'Aucune donnée'}</p>
+                    </div>
                 </div>
-                <div class="space-y-3">
-                    ${Object.entries(INDICATEURS[secteur]).map(([cle, ind]) => `
-                        <div class="flex justify-between">
-                            <span class="text-gray-600">${ind.label} :</span>
-                            <span class="font-semibold">${formaterPct(moyennes[secteur][cle])}</span>
-                        </div>`).join('')}
-                </div>
+                ${Object.entries(INDICATEURS[secteur]).map(([cle, ind]) => `
+                    <div class="indicateur">
+                        <div class="indicateur-ligne"><span>${ind.label}</span><strong>${formaterPct(moyennes[secteur][cle])}</strong></div>
+                        ${barre(moyennes[secteur][cle])}
+                    </div>`).join('')}
             </div>`).join('');
 
-        // État des fichiers
-        $('cartes-fichiers').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => {
-            const info = infos[secteur];
-            let corps;
-            if (!info) {
-                corps = `<p class="text-gray-500 text-sm">Aucun fichier CSV trouvé (${s.fichier})</p>`;
-            } else {
-                const communes = info.communes.slice(0, 4).map(echapper).join(', ')
-                    + (info.communes.length > 4 ? ' +' + (info.communes.length - 4) : '');
-                const autresCommunes = info.communes.length && (info.communes.length > 1 || info.communes[0] !== COMMUNE);
-                corps = `<div class="space-y-2 text-sm text-gray-600">
-                    ${ligneInfo('Fichier', echapper(info.nom))}
-                    ${ligneInfo('Enregistrements', info.lignes)}
-                    ${ligneInfo('Taille', (Math.round(info.taille / 102.4) / 10).toLocaleString('fr-FR') + ' KB')}
-                    ${ligneInfo('Importé', echapper(info.date))}
-                    ${info.communes.length ? ligneInfo('Communes', communes) : ''}
-                    ${autresCommunes ? `<p class="text-xs text-yellow-700 bg-yellow-50 rounded p-2 mt-2">
-                        <i class="fas fa-exclamation-triangle mr-1"></i>
-                        Ce fichier ne contient pas uniquement des données de ${COMMUNE}.</p>` : ''}
-                </div>`;
-            }
-            return `<div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="text-lg font-semibold text-gray-800"><i class="fas ${s.icon} ${s.color} mr-2"></i>${s.label}</h3>
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold ${info ? 'bg-green-100 text-green-800' : 'bg-red-100 text-red-800'}">
-                        ${info ? 'Disponible' : 'Manquant'}</span>
-                </div>
-                ${corps}
-            </div>`;
-        }).join('');
-
         // Décisions
+        const compte = [0, 0, 0];
         $('cartes-decisions').innerHTML = DECISIONS.map(d => {
             const s = SECTEURS[d.secteur];
             const valeur = moyennes[d.secteur][d.indicateur];
-            const [classe, libelle] = evaluer(d, valeur);
-            return `<div class="bg-white rounded-xl shadow-lg p-6">
-                <div class="flex items-center justify-between gap-2">
-                    <h3 class="text-lg font-semibold text-gray-800"><i class="fas ${s.icon} ${s.color} mr-2"></i>${d.titre}</h3>
-                    <span class="px-3 py-1 rounded-full text-xs font-semibold text-center ${classe}">${libelle}</span>
+            const niveau = niveauDecision(d, valeur);
+            if (niveau !== null) compte[niveau]++;
+            const couleur = niveau === null ? 'var(--gris)' : COULEURS_NIVEAU[niveau];
+            const libelle = niveau === null ? 'Données manquantes' : d.libelles[niveau];
+            const regle = d.plusEstMieux
+                ? `Bon à partir de ${d.bon} %, moyen à partir de ${d.moyen} %`
+                : `Bon sous ${d.bon} %, moyen sous ${d.moyen} %`;
+            return `<div class="carte decision" style="--c:${s.couleur};--n:${couleur}">
+                <div class="decision-haut">
+                    <span class="decision-secteur"><i class="fas ${s.icon}"></i>${s.label}</span>
+                    <span class="etiquette">${libelle}</span>
                 </div>
-                <p class="text-sm text-gray-500 mt-3">Valeur moyenne : <span class="font-semibold">${formaterPct(valeur)}</span></p>
+                <h3>${d.titre}</h3>
+                <p class="decision-valeur">${formaterPct(valeur)}</p>
+                <div class="barre">
+                    <div style="width:${valeur === null ? 0 : Math.max(0, Math.min(100, valeur))}%"></div>
+                    <span class="seuil" style="left:${d.bon}%"></span>
+                    <span class="seuil" style="left:${d.moyen}%"></span>
+                </div>
+                <p class="decision-note">${regle}</p>
             </div>`;
         }).join('');
+
+        // Résumé dans l'en-tête
+        $('resume').innerHTML = compte.map((n, i) => `
+            <div class="resume-pastille">
+                <strong style="color:${COULEURS_NIVEAU[i]}">${n}</strong>
+                <span>${LIBELLES_RESUME[i][n > 1 ? 1 : 0]}</span>
+            </div>`).join('');
+
+        // Sources de données
+        $('lignes-sources').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => {
+            const info = infos[secteur];
+            const debut = `<td class="secteur" style="--c:${s.couleur}"><i class="fas ${s.icon}"></i>${s.label}</td>`;
+            if (!info) {
+                return `<tr>${debut}<td><code>${s.fichier}</code></td><td colspan="4" class="manquant">Fichier manquant</td></tr>`;
+            }
+            const communes = info.communes.slice(0, 3).map(echapper).join(', ')
+                + (info.communes.length > 3 ? ` et ${info.communes.length - 3} autres` : '');
+            return `<tr>${debut}
+                <td><code>${echapper(info.nom)}</code></td>
+                <td class="nombre">${info.lignes}</td>
+                <td class="nombre">${(Math.round(info.taille / 102.4) / 10).toLocaleString('fr-FR')} KB</td>
+                <td>${echapper(info.date)}</td>
+                <td>${communes || '—'}</td>
+            </tr>`;
+        }).join('');
+
+        // Un seul avertissement si des fichiers concernent d'autres communes
+        const horsCommune = Object.keys(SECTEURS).filter(secteur => {
+            const info = infos[secteur];
+            return info && info.communes.length && (info.communes.length > 1 || info.communes[0] !== COMMUNE);
+        });
+        const alerte = $('alerte-donnees');
+        if (horsCommune.length) {
+            alerte.className = 'bandeau attention';
+            alerte.innerHTML = `<i class="fas fa-triangle-exclamation"></i><span>
+                Les données ${horsCommune.map(sec => SECTEURS[sec].label.toLowerCase()).join(', ')}
+                ne concernent pas uniquement ${COMMUNE} : les moyennes mélangent plusieurs communes.
+                <a href="#sources" class="underline font-semibold">Voir les sources</a></span>`;
+        } else {
+            alerte.className = 'hidden';
+        }
     }
 
     // -----------------------------------------------------------------------
@@ -314,7 +341,7 @@
         $('ecran-dashboard').classList.toggle('hidden', !utilisateur);
         if (utilisateur) {
             $('nom-utilisateur').textContent = utilisateur;
-            $('nom-utilisateur-2').textContent = utilisateur;
+            $('avatar').textContent = utilisateur.charAt(0).toUpperCase();
             $('date-du-jour').textContent = formaterDate(new Date());
             rendre();
         }
@@ -340,6 +367,7 @@
     $('btn-logout').addEventListener('click', () => {
         effacer('sessionStorage', CLE_SESSION);
         $('message').className = 'hidden';
+        $('alerte-donnees').className = 'hidden';
         montrer(null);
     });
 
@@ -374,11 +402,60 @@
                 return afficherMessage("Le navigateur refuse d'enregistrer le fichier (stockage plein ou désactivé).", 'erreur');
             }
             $('form-import').reset();
+            afficherNomFichier();
             rendre();
             afficherMessage(`Fichier importé avec succès pour le secteur ${SECTEURS[secteur].label} (${csv.lignes.length} enregistrements).`, 'succes');
         };
         lecteur.readAsText(fichier, 'utf-8');
     });
+
+    // Zone de dépôt : affiche le nom du fichier choisi et accepte le glisser-déposer
+    function afficherNomFichier() {
+        const fichier = $('fichier').files[0];
+        $('nom-fichier').textContent = fichier ? fichier.name : 'Cliquer ou déposer un fichier';
+        $('zone-fichier').classList.toggle('rempli', !!fichier);
+    }
+    $('fichier').addEventListener('change', afficherNomFichier);
+    ['dragenter', 'dragover'].forEach(type => $('zone-fichier').addEventListener(type, e => {
+        e.preventDefault();
+        $('zone-fichier').classList.add('survol');
+    }));
+    ['dragleave', 'drop'].forEach(type => $('zone-fichier').addEventListener(type, () => {
+        $('zone-fichier').classList.remove('survol');
+    }));
+    $('zone-fichier').addEventListener('drop', e => {
+        e.preventDefault();
+        if (e.dataTransfer && e.dataTransfer.files.length) {
+            $('fichier').files = e.dataTransfer.files;
+            afficherNomFichier();
+        }
+    });
+
+    // Menu repliable (petits écrans)
+    function basculerMenu(ouvrir) {
+        const barre = document.querySelector('.sidebar');
+        barre.classList.toggle('ouvert', ouvrir);
+        $('btn-menu').setAttribute('aria-expanded', String(ouvrir));
+        $('btn-menu').setAttribute('aria-label', ouvrir ? 'Fermer le menu' : 'Ouvrir le menu');
+        $('btn-menu').innerHTML = `<i class="fas ${ouvrir ? 'fa-xmark' : 'fa-bars'}"></i>`;
+    }
+    $('btn-menu').addEventListener('click', () => {
+        basculerMenu(!document.querySelector('.sidebar').classList.contains('ouvert'));
+    });
+    // Un clic sur un lien du menu le referme
+    document.querySelectorAll('.sb-lien').forEach(lien => lien.addEventListener('click', () => basculerMenu(false)));
+    addEventListener('keydown', e => { if (e.key === 'Escape') basculerMenu(false); });
+
+    // Menu : met en évidence la section visible à l'écran
+    if ('IntersectionObserver' in window) {
+        const liens = document.querySelectorAll('.sb-lien');
+        const observateurSections = new IntersectionObserver(entrees => {
+            entrees.filter(e => e.isIntersecting).forEach(e => {
+                liens.forEach(l => l.classList.toggle('actif', l.getAttribute('href') === '#' + e.target.id));
+            });
+        }, { rootMargin: '-40% 0px -55% 0px' });
+        document.querySelectorAll('main section[id]').forEach(s => observateurSections.observe(s));
+    }
 
     $('btn-reinitialiser').addEventListener('click', () => {
         Object.keys(SECTEURS).forEach(s => effacer('localStorage', CLE_IMPORT + s));
