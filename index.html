@@ -12,36 +12,91 @@
 <body class="bg-gray-50">
 
     <!-- ===================== Connexion ===================== -->
-    <div id="ecran-login" class="login-bg min-h-screen flex items-center justify-center py-12 px-4 hidden">
-        <div class="max-w-md w-full space-y-8">
-            <div class="text-center">
-                <div class="mx-auto h-16 w-16 bg-white rounded-full flex items-center justify-center shadow-lg mb-6">
-                    <i class="fas fa-city text-3xl text-purple-600"></i>
+    <div id="ecran-login" class="login hidden">
+        <!-- Panneau de présentation -->
+        <div class="login-visuel">
+            <div class="login-marque">
+                <span class="sb-logo"><i class="fas fa-city"></i></span>
+                <div>
+                    <p class="sb-titre">Urban Dashboard</p>
+                    <p class="sb-sous-titre"><span class="nom-commune"></span> · Kinshasa</p>
                 </div>
-                <h2 class="text-3xl font-bold text-white mb-2">Urban Data Dashboard</h2>
-                <p class="text-purple-100">Connectez-vous pour accéder au tableau de bord</p>
             </div>
 
-            <form id="form-login" class="login-card rounded-xl shadow-2xl p-8 space-y-6">
-                <div id="login-erreur" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
-                    <i class="fas fa-exclamation-triangle mr-2"></i>
-                    Identifiants incorrects. Veuillez réessayer.
+            <div class="login-accroche">
+                <h1>Les données de <span class="nom-commune"></span>, secteur par secteur.</h1>
+                <p>Suivez l'état des routes, l'accès aux services et les risques environnementaux de la commune, et repérez ce qui demande une action.</p>
+                <ul class="login-secteurs">
+                    <li style="--c:var(--infra)"><i class="fas fa-road"></i>Infrastructure</li>
+                    <li style="--c:var(--social)"><i class="fas fa-users"></i>Social</li>
+                    <li style="--c:var(--env)"><i class="fas fa-leaf"></i>Environnement</li>
+                </ul>
+            </div>
+
+            <!-- Illustration : silhouette de ville -->
+            <svg class="login-ville" viewBox="0 0 600 220" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+                <g fill="#2e2a6b">
+                    <rect x="0" y="120" width="70" height="100"/><rect x="60" y="80" width="50" height="140"/>
+                    <rect x="120" y="140" width="60" height="80"/><rect x="190" y="60" width="44" height="160"/>
+                    <rect x="240" y="110" width="80" height="110"/><rect x="330" y="40" width="54" height="180"/>
+                    <rect x="390" y="100" width="70" height="120"/><rect x="470" y="70" width="48" height="150"/>
+                    <rect x="525" y="130" width="75" height="90"/>
+                </g>
+                <g fill="#3f3a8c">
+                    <rect x="20" y="160" width="60" height="60"/><rect x="150" y="100" width="46" height="120"/>
+                    <rect x="280" y="150" width="70" height="70"/><rect x="420" y="140" width="56" height="80"/>
+                    <rect x="540" y="165" width="60" height="55"/>
+                </g>
+                <g fill="#fcd34d" opacity="0.85">
+                    <rect x="200" y="75" width="8" height="10"/><rect x="216" y="75" width="8" height="10"/>
+                    <rect x="200" y="100" width="8" height="10"/><rect x="216" y="125" width="8" height="10"/>
+                    <rect x="342" y="58" width="8" height="10"/><rect x="362" y="58" width="8" height="10"/>
+                    <rect x="342" y="84" width="8" height="10"/><rect x="362" y="110" width="8" height="10"/>
+                    <rect x="342" y="136" width="8" height="10"/><rect x="72" y="96" width="8" height="10"/>
+                    <rect x="90" y="122" width="8" height="10"/><rect x="482" y="88" width="8" height="10"/>
+                    <rect x="498" y="114" width="8" height="10"/><rect x="482" y="140" width="8" height="10"/>
+                </g>
+                <rect x="0" y="214" width="600" height="6" fill="#4f46e5"/>
+            </svg>
+        </div>
+
+        <!-- Formulaire -->
+        <div class="login-zone">
+            <form id="form-login" class="login-form" novalidate>
+                <h2>Connexion</h2>
+                <p class="login-intro">Entrez vos identifiants pour ouvrir le tableau de bord.</p>
+
+                <div id="login-erreur" class="bandeau erreur hidden" role="alert">
+                    <i class="fas fa-triangle-exclamation"></i>
+                    <span>Nom d'utilisateur ou mot de passe incorrect.</span>
                 </div>
-                <div>
-                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Nom d'utilisateur</label>
-                    <input id="username" name="username" type="text" required autocomplete="username"
-                           class="input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+
+                <label for="username" class="champ-label">Nom d'utilisateur</label>
+                <div class="champ">
+                    <i class="fas fa-user"></i>
+                    <input id="username" name="username" type="text" required autocomplete="username" autocapitalize="none" spellcheck="false" placeholder="ex. admin">
                 </div>
-                <div>
-                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Mot de passe</label>
-                    <input id="password" name="password" type="password" required autocomplete="current-password"
-                           class="input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+
+                <label for="password" class="champ-label">Mot de passe</label>
+                <div class="champ">
+                    <i class="fas fa-lock"></i>
+                    <input id="password" name="password" type="password" required autocomplete="current-password" placeholder="Votre mot de passe">
+                    <button id="btn-voir-mdp" type="button" class="champ-oeil" aria-label="Afficher le mot de passe" aria-pressed="false">
+                        <i class="fas fa-eye"></i>
+                    </button>
                 </div>
-                <button type="submit" class="w-full gradient-bg text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition-opacity">
-                    <i class="fas fa-sign-in-alt mr-2"></i>
-                    Se connecter
+
+                <button type="submit" class="login-bouton">
+                    Se connecter <i class="fas fa-arrow-right"></i>
                 </button>
-                <p class="text-center text-xs text-gray-500">Compte de démonstration : admin / 123456789</p>
+
+                <div class="login-demo">
+                    <div>
+                        <p class="login-demo-titre">Compte de démonstration</p>
+                        <p><code>admin</code> / <code>123456789</code></p>
+                    </div>
+                    <button id="btn-demo" type="button">Remplir</button>
+                </div>
             </form>
         </div>
     </div>
@@ -67,9 +122,9 @@
                 <!-- Navigation -->
                 <p class="sb-rubrique">Navigation</p>
                 <nav class="sb-nav">
-                    <a href="#overview" class="sb-lien actif"><i class="fas fa-chart-pie"></i><span>Vue d'ensemble</span></a>
-                    <a href="#decisions" class="sb-lien"><i class="fas fa-clipboard-check"></i><span>Décisions</span></a>
-                    <a href="#sources" class="sb-lien"><i class="fas fa-database"></i><span>Sources de données</span></a>
+                    <a href="#ensemble" data-vue="ensemble" class="sb-lien actif" aria-current="page"><i class="fas fa-chart-pie"></i><span>Vue d'ensemble</span></a>
+                    <a href="#decisions" data-vue="decisions" class="sb-lien"><i class="fas fa-clipboard-check"></i><span>Décisions</span><span id="badge-alertes" class="sb-badge hidden"></span></a>
+                    <a href="#historique" data-vue="historique" class="sb-lien"><i class="fas fa-clock-rotate-left"></i><span>Historique</span></a>
                 </nav>
 
                 <!-- Import -->
@@ -95,7 +150,7 @@
                     </button>
                 </form>
                 <button id="btn-reinitialiser" type="button" class="sb-lien-discret">
-                    <i class="fas fa-rotate-left"></i> Revenir aux données d'origine
+                    <i class="fas fa-trash-can"></i> Effacer les données importées
                 </button>
             </div>
 
@@ -118,44 +173,57 @@
             <header class="entete">
                 <div class="entete-texte">
                     <p class="entete-lieu"><i class="fas fa-location-dot"></i> <span class="nom-commune"></span> · Kinshasa</p>
-                    <h1>Tableau de bord urbain</h1>
+                    <h1 id="titre-page">Vue d'ensemble</h1>
                     <p id="date-du-jour" class="entete-date"></p>
                 </div>
-                <div id="resume" class="resume" aria-label="Résumé des décisions"></div>
+                <a id="resume" href="#decisions" class="resume" aria-label="Résumé des décisions : voir la page Décisions"></a>
             </header>
 
             <div class="page">
                 <div id="message" class="hidden"></div>
-                <div id="alerte-donnees" class="hidden"></div>
 
-                <section id="overview">
-                    <h2 class="titre-section">Vue d'ensemble</h2>
-                    <div id="cartes-metriques" class="grille"></div>
-                </section>
+                <!-- Page : Vue d'ensemble -->
+                <div class="vue" data-vue="ensemble" data-titre="Vue d'ensemble">
+                    <section>
+                        <h2 class="titre-section">Indicateurs par secteur</h2>
+                        <div id="cartes-metriques" class="grille"></div>
+                    </section>
 
-                <section id="decisions">
-                    <h2 class="titre-section">Décisions</h2>
-                    <div id="cartes-decisions" class="grille"></div>
-                </section>
-
-                <section id="sources">
-                    <h2 class="titre-section">Sources de données</h2>
-                    <div class="panneau">
-                        <div class="scroll">
-                            <table class="table-sources">
-                                <thead>
-                                    <tr><th>Secteur</th><th>Fichier</th><th>Enregistrements</th><th>Taille</th><th>Import</th><th>Communes</th></tr>
-                                </thead>
-                                <tbody id="lignes-sources"></tbody>
-                            </table>
+                    <section id="sources">
+                        <h2 class="titre-section">Sources de données</h2>
+                        <div class="panneau">
+                            <div class="scroll">
+                                <table class="table-sources">
+                                    <thead>
+                                        <tr><th>Secteur</th><th>Fichier</th><th class="nombre">Lignes <span class="nom-commune"></span></th><th>Autres communes (ignorées)</th><th class="nombre">Taille</th><th>Import</th></tr>
+                                    </thead>
+                                    <tbody id="lignes-sources"></tbody>
+                                </table>
+                            </div>
                         </div>
+                    </section>
+                </div>
+
+                <!-- Page : Décisions -->
+                <div class="vue hidden" data-vue="decisions" data-titre="Décisions">
+                    <p class="intro-vue">Chaque indicateur clé est comparé à ses seuils : vert si la situation est bonne, orange à surveiller, rouge en alerte.</p>
+                    <div id="cartes-decisions" class="grille"></div>
+                </div>
+
+                <!-- Page : Historique -->
+                <div class="vue hidden" data-vue="historique" data-titre="Historique des analyses">
+                    <div class="titre-ligne">
+                        <p class="intro-vue">Chaque import ajoute une analyse. L'évolution est comparée à l'analyse précédente du même secteur.</p>
+                        <div id="onglets-historique" class="onglets" role="tablist" aria-label="Secteur de l'historique"></div>
                     </div>
-                </section>
+                    <div class="panneau">
+                        <div id="historique-contenu"></div>
+                    </div>
+                </div>
             </div>
         </main>
     </div>
 
-    <script src="data.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

@@ -25,20 +25,20 @@
     // donne la part de bâtiments en BON état : on l'inverse pour obtenir les vétustes.
     const INDICATEURS = {
         infrastructure: {
-            routes:             { label: 'Routes bonnes',      colonnes: { etat_route: false, routes: false } },
-            batiments_vetustes: { label: 'Bâtiments vétustes', colonnes: { batiments_vetustes: false, batiments: false, etat_batiment: true } },
-            eau:                { label: 'Accès eau',          colonnes: { eau: false } },
-            electricite:        { label: 'Accès électricité',  colonnes: { electricite: false } },
+            routes:             { label: 'Routes bonnes',      hausseBonne: true,  colonnes: { etat_route: false, routes: false } },
+            batiments_vetustes: { label: 'Bâtiments vétustes', hausseBonne: false, colonnes: { batiments_vetustes: false, batiments: false, etat_batiment: true } },
+            eau:                { label: 'Accès eau',          hausseBonne: true,  colonnes: { eau: false } },
+            electricite:        { label: 'Accès électricité',  hausseBonne: true,  colonnes: { electricite: false } },
         },
         social: {
-            taux_chomage:    { label: 'Chômage',   colonnes: { taux_chomage: false, chomage: false } },
-            acces_education: { label: 'Éducation', colonnes: { acces_education: false, education: false } },
-            acces_sante:     { label: 'Santé',     colonnes: { acces_sante: false, sante: false } },
+            taux_chomage:    { label: 'Chômage',   hausseBonne: false, colonnes: { taux_chomage: false, chomage: false } },
+            acces_education: { label: 'Éducation', hausseBonne: true,  colonnes: { acces_education: false, education: false } },
+            acces_sante:     { label: 'Santé',     hausseBonne: true,  colonnes: { acces_sante: false, sante: false } },
         },
         environnement: {
-            zone_inondable:     { label: 'Zones inondables',   colonnes: { zone_inondable: false } },
-            pollution_sonore:   { label: 'Pollution sonore',   colonnes: { pollution_sonore: false } },
-            pollution_visuelle: { label: 'Pollution visuelle', colonnes: { pollution_visuelle: false } },
+            zone_inondable:     { label: 'Zones inondables',   hausseBonne: false, colonnes: { zone_inondable: false } },
+            pollution_sonore:   { label: 'Pollution sonore',   hausseBonne: false, colonnes: { pollution_sonore: false } },
+            pollution_visuelle: { label: 'Pollution visuelle', hausseBonne: false, colonnes: { pollution_visuelle: false } },
         },
     };
 
@@ -64,6 +64,7 @@
     const TAILLE_MAX = 5 * 1024 * 1024;
     const CLE_SESSION = 'urbain.utilisateur';
     const CLE_IMPORT = 'urbain.import.'; // + secteur
+    const CLE_HISTORIQUE = 'urbain.historique';
 
     // -----------------------------------------------------------------------
     // Stockage (peut être indisponible : on continue sans)
@@ -176,16 +177,20 @@
     }
 
     // -----------------------------------------------------------------------
-    // Données : import enregistré dans ce navigateur, sinon données d'origine
+    // Données : uniquement celles importées (enregistrées dans ce navigateur).
+    // Aucune donnée n'est chargée d'office : tant qu'un secteur n'a pas reçu de
+    // vraies données, ses indicateurs restent vides.
     // -----------------------------------------------------------------------
 
     function sourceSecteur(secteur) {
         const enregistre = lire('localStorage', CLE_IMPORT + secteur);
-        if (enregistre) {
-            try { return JSON.parse(enregistre); } catch (e) { effacer('localStorage', CLE_IMPORT + secteur); }
+        if (!enregistre) return null;
+        try {
+            return JSON.parse(enregistre);
+        } catch (e) {
+            effacer('localStorage', CLE_IMPORT + secteur);
+            return null;
         }
-        const texte = (window.DONNEES_PAR_DEFAUT || {})[secteur];
-        return texte ? { texte, nom: SECTEURS[secteur].fichier, date: null } : null;
     }
 
     // -----------------------------------------------------------------------
@@ -230,29 +235,58 @@
         boite.innerHTML = `<i class="fas ${icones[type]}"></i><span>${echapper(texte)}</span>`;
     }
 
+    // Ne garde que les lignes de la commune choisie (COMMUNE).
+    // Comparaison sans tenir compte des majuscules, accents ni espaces.
+    // Un fichier sans colonne "commune" est considéré comme entièrement de la commune.
+    function filtrerCommune(csv) {
+        if (!csv.entetes.includes('commune')) {
+            return { csv, ignorees: 0, autres: [] };
+        }
+        const cible = normaliser(COMMUNE);
+        const retenues = [], autres = new Set();
+        for (const ligne of csv.lignes) {
+            if (normaliser(ligne.commune) === cible) retenues.push(ligne);
+            else autres.add(ligne.commune || '(sans commune)');
+        }
+        return {
+            csv: { entetes: csv.entetes, lignes: retenues },
+            ignorees: csv.lignes.length - retenues.length,
+            autres: [...autres],
+        };
+    }
+
     function rendre() {
         const moyennes = {}, infos = {};
         for (const secteur of Object.keys(SECTEURS)) {
             const source = sourceSecteur(secteur);
             const csv = source ? lireCsv(source.texte) : null;
-            moyennes[secteur] = calculerSecteur(secteur, csv);
+            const filtre = csv ? filtrerCommune(csv) : null;
+            const lignesCommune = filtre ? filtre.csv.lignes.length : 0;
+            moyennes[secteur] = calculerSecteur(secteur, lignesCommune ? filtre.csv : null);
             infos[secteur] = csv ? {
                 nom: source.nom,
-                lignes: csv.lignes.length,
+                total: csv.lignes.length,
+                retenues: lignesCommune,
+                ignorees: filtre.ignorees,
+                autres: filtre.autres,
                 taille: new Blob([source.texte]).size,
-                date: source.date ? formaterDate(new Date(source.date)) : "Données d'origine",
-                communes: [...new Set(csv.lignes.map(l => l.commune).filter(Boolean))],
+                date: source.date ? formaterDate(new Date(source.date)) : '—',
             } : null;
         }
 
         // Cartes d'indicateurs
-        $('cartes-metriques').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => `
+        $('cartes-metriques').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => {
+            const info = infos[secteur];
+            const sousTitre = !info ? 'Aucune donnée importée'
+                : info.retenues ? `${info.retenues} enregistrement${info.retenues > 1 ? 's' : ''}`
+                : `Aucune donnée collectée pour ${COMMUNE}`;
+            return `
             <div class="carte" style="--c:${s.couleur}">
                 <div class="carte-entete">
                     <span class="icone-secteur"><i class="fas ${s.icon}"></i></span>
                     <div>
                         <h3>${s.label}</h3>
-                        <p>${infos[secteur] ? infos[secteur].lignes + ' enregistrements' : 'Aucune donnée'}</p>
+                        <p>${echapper(sousTitre)}</p>
                     </div>
                 </div>
                 ${Object.entries(INDICATEURS[secteur]).map(([cle, ind]) => `
@@ -260,15 +294,17 @@
                         <div class="indicateur-ligne"><span>${ind.label}</span><strong>${formaterPct(moyennes[secteur][cle])}</strong></div>
                         ${barre(moyennes[secteur][cle])}
                     </div>`).join('')}
-            </div>`).join('');
+            </div>`;
+        }).join('');
 
         // Décisions
         const compte = [0, 0, 0];
+        let sansDonnees = 0;
         $('cartes-decisions').innerHTML = DECISIONS.map(d => {
             const s = SECTEURS[d.secteur];
             const valeur = moyennes[d.secteur][d.indicateur];
             const niveau = niveauDecision(d, valeur);
-            if (niveau !== null) compte[niveau]++;
+            if (niveau === null) sansDonnees++; else compte[niveau]++;
             const couleur = niveau === null ? 'var(--gris)' : COULEURS_NIVEAU[niveau];
             const libelle = niveau === null ? 'Données manquantes' : d.libelles[niveau];
             const regle = d.plusEstMieux
@@ -290,47 +326,156 @@
             </div>`;
         }).join('');
 
+        // Nombre d'alertes à côté de « Décisions » dans le menu
+        $('badge-alertes').textContent = compte[2];
+        $('badge-alertes').classList.toggle('hidden', compte[2] === 0);
+        $('badge-alertes').title = `${compte[2]} alerte${compte[2] > 1 ? 's' : ''}`;
+
         // Résumé dans l'en-tête
         $('resume').innerHTML = compte.map((n, i) => `
             <div class="resume-pastille">
                 <strong style="color:${COULEURS_NIVEAU[i]}">${n}</strong>
                 <span>${LIBELLES_RESUME[i][n > 1 ? 1 : 0]}</span>
-            </div>`).join('');
+            </div>`).join('')
+            + (sansDonnees ? `
+            <div class="resume-pastille">
+                <strong style="color:var(--gris)">${sansDonnees}</strong>
+                <span>sans données</span>
+            </div>` : '');
 
         // Sources de données
         $('lignes-sources').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => {
             const info = infos[secteur];
             const debut = `<td class="secteur" style="--c:${s.couleur}"><i class="fas ${s.icon}"></i>${s.label}</td>`;
             if (!info) {
-                return `<tr>${debut}<td><code>${s.fichier}</code></td><td colspan="4" class="manquant">Fichier manquant</td></tr>`;
+                return `<tr>${debut}<td colspan="5" class="vide">Aucun fichier importé</td></tr>`;
             }
-            const communes = info.communes.slice(0, 3).map(echapper).join(', ')
-                + (info.communes.length > 3 ? ` et ${info.communes.length - 3} autres` : '');
+            const autres = info.autres.slice(0, 3).map(echapper).join(', ')
+                + (info.autres.length > 3 ? ` et ${info.autres.length - 3} autres` : '');
             return `<tr>${debut}
                 <td><code>${echapper(info.nom)}</code></td>
-                <td class="nombre">${info.lignes}</td>
+                <td class="nombre ${info.retenues ? '' : 'manquant'}">${info.retenues} sur ${info.total}</td>
+                <td>${info.ignorees ? `${info.ignorees} ligne${info.ignorees > 1 ? 's' : ''} : ${autres}` : '—'}</td>
                 <td class="nombre">${(Math.round(info.taille / 102.4) / 10).toLocaleString('fr-FR')} KB</td>
                 <td>${echapper(info.date)}</td>
-                <td>${communes || '—'}</td>
             </tr>`;
         }).join('');
 
-        // Un seul avertissement si des fichiers concernent d'autres communes
-        const horsCommune = Object.keys(SECTEURS).filter(secteur => {
-            const info = infos[secteur];
-            return info && info.communes.length && (info.communes.length > 1 || info.communes[0] !== COMMUNE);
-        });
-        const alerte = $('alerte-donnees');
-        if (horsCommune.length) {
-            alerte.className = 'bandeau attention';
-            alerte.innerHTML = `<i class="fas fa-triangle-exclamation"></i><span>
-                Les données ${horsCommune.map(sec => SECTEURS[sec].label.toLowerCase()).join(', ')}
-                ne concernent pas uniquement ${COMMUNE} : les moyennes mélangent plusieurs communes.
-                <a href="#sources" class="underline font-semibold">Voir les sources</a></span>`;
-        } else {
-            alerte.className = 'hidden';
+        rendreHistorique();
+    }
+
+    // -----------------------------------------------------------------------
+    // Historique des analyses : une entrée par import réussi
+    // -----------------------------------------------------------------------
+
+    function lireHistorique() {
+        try {
+            const liste = JSON.parse(lire('localStorage', CLE_HISTORIQUE) || '[]');
+            return Array.isArray(liste) ? liste : [];
+        } catch (e) {
+            return [];
         }
     }
+
+    function enregistrerAnalyse(secteur, nomFichier, csvCommune) {
+        const liste = lireHistorique();
+        liste.push({
+            id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+            date: Date.now(),
+            secteur,
+            fichier: nomFichier,
+            lignes: csvCommune.lignes.length,
+            valeurs: calculerSecteur(secteur, csvCommune),
+        });
+        return ecrire('localStorage', CLE_HISTORIQUE, JSON.stringify(liste));
+    }
+
+    function supprimerAnalyse(id) {
+        ecrire('localStorage', CLE_HISTORIQUE, JSON.stringify(lireHistorique().filter(a => a.id !== id)));
+    }
+
+    let ongletHistorique = 'infrastructure';
+
+    // Écart avec l'analyse précédente, coloré selon que la hausse est bonne ou non
+    function ecart(valeur, precedente, hausseBonne) {
+        if (valeur === null || precedente === null || precedente === undefined) return '';
+        const diff = Math.round((valeur - precedente) * 10) / 10;
+        if (diff === 0) return '<span class="ecart">= stable</span>';
+        const mieux = (diff > 0) === hausseBonne;
+        const signe = diff > 0 ? '▲ +' : '▼ ';
+        return `<span class="ecart ${mieux ? 'mieux' : 'moins-bien'}">${signe}${diff.toLocaleString('fr-FR')} pt</span>`;
+    }
+
+    function rendreHistorique() {
+        const historique = lireHistorique();
+
+        $('onglets-historique').innerHTML = Object.entries(SECTEURS).map(([cle, s]) => `
+            <button type="button" class="onglet" role="tab" data-secteur="${cle}" style="--c:${s.couleur}"
+                    aria-selected="${cle === ongletHistorique}">
+                <i class="fas ${s.icon}"></i>${s.label}
+                <span class="compteur">${historique.filter(a => a.secteur === cle).length}</span>
+            </button>`).join('');
+
+        // Du plus récent au plus ancien
+        const analyses = historique.filter(a => a.secteur === ongletHistorique).sort((a, b) => b.date - a.date);
+        const indicateurs = Object.entries(INDICATEURS[ongletHistorique]);
+
+        if (!analyses.length) {
+            $('historique-contenu').innerHTML = `<p class="historique-vide"><i class="fas fa-clock-rotate-left"></i>
+                Aucune analyse enregistrée pour ce secteur. Chaque import ajoutera une ligne ici.</p>`;
+            return;
+        }
+
+        $('historique-contenu').innerHTML = `<div class="scroll"><table class="table-sources">
+            <thead><tr>
+                <th>Date</th><th>Fichier</th><th class="nombre">Lignes</th>
+                ${indicateurs.map(([, ind]) => `<th class="nombre">${ind.label}</th>`).join('')}
+                <th><span class="sr-only">Actions</span></th>
+            </tr></thead>
+            <tbody>${analyses.map((a, i) => {
+                const precedente = analyses[i + 1]; // l'analyse juste avant dans le temps
+                return `<tr>
+                    <td class="date">${formaterDate(new Date(a.date))}${i === 0 ? '<br><span class="dernier">Dernière</span>' : ''}</td>
+                    <td><code>${echapper(a.fichier)}</code></td>
+                    <td class="nombre">${Number(a.lignes) || 0}</td>
+                    ${indicateurs.map(([cle, ind]) => {
+                        const v = a.valeurs && typeof a.valeurs[cle] === 'number' ? a.valeurs[cle] : null;
+                        const p = precedente && precedente.valeurs && typeof precedente.valeurs[cle] === 'number' ? precedente.valeurs[cle] : null;
+                        return `<td class="nombre"><span class="valeur">${formaterPct(v)}</span>${ecart(v, p, ind.hausseBonne)}</td>`;
+                    }).join('')}
+                    <td><button type="button" class="btn-supprimer" data-id="${echapper(a.id)}" aria-label="Supprimer cette analyse">
+                        <i class="fas fa-trash-can"></i></button></td>
+                </tr>`;
+            }).join('')}</tbody>
+        </table></div>`;
+    }
+
+    // Changer d'onglet
+    $('onglets-historique').addEventListener('click', e => {
+        const bouton = e.target.closest('[data-secteur]');
+        if (!bouton) return;
+        ongletHistorique = bouton.dataset.secteur;
+        rendreHistorique();
+    });
+
+    // Supprimer une analyse : un 2e clic dans les 4 secondes confirme
+    $('historique-contenu').addEventListener('click', e => {
+        const bouton = e.target.closest('.btn-supprimer');
+        if (!bouton) return;
+        if (!bouton.classList.contains('a-confirmer')) {
+            bouton.classList.add('a-confirmer');
+            bouton.innerHTML = 'Confirmer';
+            setTimeout(() => {
+                if (bouton.isConnected) {
+                    bouton.classList.remove('a-confirmer');
+                    bouton.innerHTML = '<i class="fas fa-trash-can"></i>';
+                }
+            }, 4000);
+            return;
+        }
+        supprimerAnalyse(bouton.dataset.id);
+        rendreHistorique();
+    });
 
     // -----------------------------------------------------------------------
     // Écrans et événements
@@ -355,19 +500,48 @@
         e.preventDefault();
         const utilisateur = $('username').value.trim();
         if (utilisateur === COMPTE.username && $('password').value === COMPTE.password) {
-            $('login-erreur').classList.add('hidden');
+            effacerErreurLogin();
             $('password').value = '';
             ecrire('sessionStorage', CLE_SESSION, utilisateur);
             montrer(utilisateur);
         } else {
+            const formulaire = $('form-login');
             $('login-erreur').classList.remove('hidden');
+            formulaire.classList.add('en-erreur');
+            // Petite secousse pour signaler l'erreur (rejouée à chaque essai)
+            formulaire.classList.remove('secoue');
+            void formulaire.offsetWidth;
+            formulaire.classList.add('secoue');
+            $(utilisateur ? 'password' : 'username').focus();
         }
+    });
+
+    function effacerErreurLogin() {
+        $('login-erreur').classList.add('hidden');
+        $('form-login').classList.remove('en-erreur');
+    }
+    ['username', 'password'].forEach(id => $(id).addEventListener('input', effacerErreurLogin));
+
+    // Afficher / masquer le mot de passe
+    $('btn-voir-mdp').addEventListener('click', () => {
+        const visible = $('password').type === 'password';
+        $('password').type = visible ? 'text' : 'password';
+        $('btn-voir-mdp').setAttribute('aria-pressed', String(visible));
+        $('btn-voir-mdp').setAttribute('aria-label', visible ? 'Masquer le mot de passe' : 'Afficher le mot de passe');
+        $('btn-voir-mdp').innerHTML = `<i class="fas ${visible ? 'fa-eye-slash' : 'fa-eye'}"></i>`;
+    });
+
+    // Remplit le compte de démonstration
+    $('btn-demo').addEventListener('click', () => {
+        $('username').value = COMPTE.username;
+        $('password').value = COMPTE.password;
+        effacerErreurLogin();
+        $('password').focus();
     });
 
     $('btn-logout').addEventListener('click', () => {
         effacer('sessionStorage', CLE_SESSION);
         $('message').className = 'hidden';
-        $('alerte-donnees').className = 'hidden';
         montrer(null);
     });
 
@@ -396,15 +570,24 @@
             if (manquantes.length) {
                 return afficherMessage(`Colonnes manquantes pour le secteur ${SECTEURS[secteur].label} : ${manquantes.join(', ')}.`, 'erreur');
             }
+            const filtre = filtrerCommune(csv);
+            if (!filtre.csv.lignes.length) {
+                return afficherMessage(`Ce fichier ne contient aucune ligne pour la commune ${COMMUNE} (colonne « commune »). Import annulé.`, 'erreur');
+            }
             const enregistrement = JSON.stringify({ texte, nom: fichier.name, date: Date.now() });
             const sauve = ecrire('localStorage', CLE_IMPORT + secteur, enregistrement);
             if (!sauve) {
                 return afficherMessage("Le navigateur refuse d'enregistrer le fichier (stockage plein ou désactivé).", 'erreur');
             }
+            const historise = enregistrerAnalyse(secteur, fichier.name, filtre.csv);
+            ongletHistorique = secteur; // l'historique montre le secteur qu'on vient d'importer
             $('form-import').reset();
             afficherNomFichier();
             rendre();
-            afficherMessage(`Fichier importé avec succès pour le secteur ${SECTEURS[secteur].label} (${csv.lignes.length} enregistrements).`, 'succes');
+            const n = filtre.csv.lignes.length;
+            afficherMessage(`Fichier importé pour le secteur ${SECTEURS[secteur].label} : ${n} ligne${n > 1 ? 's' : ''} ${COMMUNE} retenue${n > 1 ? 's' : ''}`
+                + (filtre.ignorees ? `, ${filtre.ignorees} ligne${filtre.ignorees > 1 ? 's' : ''} d'autres communes ignorée${filtre.ignorees > 1 ? 's' : ''}` : '')
+                + (historise ? ". Analyse ajoutée à l'historique." : ". L'analyse n'a pas pu être ajoutée à l'historique (stockage plein)."), 'succes');
         };
         lecteur.readAsText(fichier, 'utf-8');
     });
@@ -446,21 +629,55 @@
     document.querySelectorAll('.sb-lien').forEach(lien => lien.addEventListener('click', () => basculerMenu(false)));
     addEventListener('keydown', e => { if (e.key === 'Escape') basculerMenu(false); });
 
-    // Menu : met en évidence la section visible à l'écran
-    if ('IntersectionObserver' in window) {
-        const liens = document.querySelectorAll('.sb-lien');
-        const observateurSections = new IntersectionObserver(entrees => {
-            entrees.filter(e => e.isIntersecting).forEach(e => {
-                liens.forEach(l => l.classList.toggle('actif', l.getAttribute('href') === '#' + e.target.id));
-            });
-        }, { rootMargin: '-40% 0px -55% 0px' });
-        document.querySelectorAll('main section[id]').forEach(s => observateurSections.observe(s));
-    }
+    // Pages : l'adresse (#ensemble, #decisions, #historique) choisit la page affichée
+    const PAGES = ['ensemble', 'decisions', 'historique'];
+    const ALIAS = { overview: 'ensemble', sources: 'ensemble' }; // anciens liens
 
+    function afficherPage() {
+        const demande = location.hash.slice(1);
+        const page = PAGES.includes(demande) ? demande : (ALIAS[demande] || 'ensemble');
+        document.querySelectorAll('.vue').forEach(v => v.classList.toggle('hidden', v.dataset.vue !== page));
+        document.querySelectorAll('.sb-lien').forEach(l => {
+            const actif = l.dataset.vue === page;
+            l.classList.toggle('actif', actif);
+            if (actif) l.setAttribute('aria-current', 'page'); else l.removeAttribute('aria-current');
+        });
+        const vue = document.querySelector(`.vue[data-vue="${page}"]`);
+        $('titre-page').textContent = vue.dataset.titre;
+        document.title = `${vue.dataset.titre} - Urban Dashboard ${COMMUNE}`;
+        // Le résumé (qui renvoie vers Décisions) n'est affiché que sur la vue d'ensemble
+        $('resume').classList.toggle('hidden', page !== 'ensemble');
+        if (demande === 'sources') {
+            $('sources').scrollIntoView();
+        } else {
+            window.scrollTo(0, 0);
+        }
+    }
+    addEventListener('hashchange', afficherPage);
+    afficherPage();
+
+    // Effacer les données importées : un 2e clic dans les 4 secondes confirme
+    let attenteConfirmation = null;
+    const TEXTE_EFFACER = '<i class="fas fa-trash-can"></i> Effacer les données importées';
     $('btn-reinitialiser').addEventListener('click', () => {
+        const bouton = $('btn-reinitialiser');
+        if (!attenteConfirmation) {
+            bouton.innerHTML = '<i class="fas fa-triangle-exclamation"></i> Cliquer encore pour tout effacer';
+            bouton.classList.add('a-confirmer');
+            attenteConfirmation = setTimeout(() => {
+                attenteConfirmation = null;
+                bouton.innerHTML = TEXTE_EFFACER;
+                bouton.classList.remove('a-confirmer');
+            }, 4000);
+            return;
+        }
+        clearTimeout(attenteConfirmation);
+        attenteConfirmation = null;
+        bouton.innerHTML = TEXTE_EFFACER;
+        bouton.classList.remove('a-confirmer');
         Object.keys(SECTEURS).forEach(s => effacer('localStorage', CLE_IMPORT + s));
         rendre();
-        afficherMessage("Données d'origine rétablies.", 'succes');
+        afficherMessage('Toutes les données importées ont été effacées.', 'succes');
     });
 
     montrer(lire('sessionStorage', CLE_SESSION));

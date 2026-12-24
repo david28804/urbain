@@ -15,39 +15,48 @@ Identifiants de démonstration : **admin** / **123456789**
 
 ```
 urbain/
-├── index.html                    # Page unique : connexion + dashboard
-├── app.js                        # Logique : lecture CSV, calculs, import, décisions
-├── styles.css                    # Styles complémentaires à Tailwind
-├── data.js                       # Données d'origine (GÉNÉRÉ depuis les CSV)
-├── kimbanseke_infra.csv          # Données infrastructure
-├── kimbanseke_social.csv         # Données sociales
-├── kimbanseke_environnement.csv  # Données environnementales
-└── outils/generer-donnees.js     # Régénère data.js à partir des CSV
-```
-
-### Modifier les données d'origine
-
-Les navigateurs interdisent à une page ouverte par double-clic de lire les
-fichiers voisins. Les CSV sont donc intégrés dans `data.js`. Après avoir
-modifié un CSV, régénérez-le :
-
-```
-node outils/generer-donnees.js
+├── index.html      # Page unique : connexion + dashboard
+├── app.js          # Logique : lecture CSV, calculs, import, décisions
+├── styles.css      # Styles complémentaires à Tailwind
+└── exemples/       # CSV de TEST (non chargés automatiquement)
 ```
 
 ## 📊 Fonctionnement
 
-- **Vue d'ensemble** : moyennes de chaque indicateur, en %.
-- **État des fichiers** : nombre d'enregistrements, taille, date d'import et
-  communes présentes. Un avertissement s'affiche si le fichier ne concerne pas
-  que Kimbanseke.
-- **Décisions** : un verdict coloré par indicateur. Les seuils sont définis
-  dans `DECISIONS`, en haut de `app.js`.
-- **Import** : choisir un secteur et un CSV dans la barre latérale. Le fichier
-  importé est enregistré **dans ce navigateur uniquement** et remplace les
-  données d'origine du secteur. « Revenir aux données d'origine » efface les
-  imports.
+**L'application démarre vide.** Aucune donnée n'est chargée d'office : chaque
+indicateur affiche « — » tant que les données réellement collectées pour le
+secteur n'ont pas été importées.
 
+L'application traite **uniquement les données de la commune choisie**, définie
+par `COMMUNE` en haut de `app.js` (aujourd'hui Kimbanseke). Dans chaque CSV,
+seules les lignes dont la colonne `commune` vaut Kimbanseke sont prises en
+compte ; les autres sont ignorées et listées dans « Sources de données ». La
+comparaison ne tient pas compte des majuscules, des accents ni des espaces.
+Un fichier importé sans aucune ligne Kimbanseke est refusé.
+
+- **Import** : choisir un secteur et un CSV dans la barre latérale. Le fichier
+  est enregistré **dans ce navigateur uniquement** et remplace les données
+  précédentes du secteur. « Effacer les données importées » (deux clics) remet
+  tout à vide.
+L'application a **trois pages**, accessibles depuis le menu (chacune a sa
+propre adresse : `#ensemble`, `#decisions`, `#historique`) :
+
+- **Vue d'ensemble** (`#ensemble`) : moyennes de chaque indicateur, en %, un
+  résumé des décisions et les sources de données.
+- **Décisions** (`#decisions`) : un verdict coloré par indicateur. Le menu
+  affiche le nombre d'alertes. Les seuils sont définis dans `DECISIONS`, en
+  haut de `app.js`.
+- **Historique des analyses** (`#historique`) : chaque import réussi enregistre ses résultats
+  (date, fichier, lignes Kimbanseke, valeur de chaque indicateur). Un onglet
+  par secteur affiche les analyses de la plus récente à la plus ancienne, avec
+  l'évolution depuis la précédente : en vert si c'est une amélioration (ex.
+  chômage en baisse), en rouge sinon. Une analyse se supprime en deux clics.
+  « Effacer les données importées » ne touche pas à l'historique.
+- **Sources de données** : fichier importé, lignes Kimbanseke retenues, lignes
+  d'autres communes ignorées, taille et date d'import.
+
+Les fichiers du dossier `exemples/` servent seulement à essayer l'import :
+ils contiennent surtout des données d'autres communes.
 ### Format des CSV
 
 Séparateur `,` ou `;`. Les noms de colonnes ne tiennent compte ni des
