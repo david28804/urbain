@@ -1,0 +1,56 @@
+.login-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.login-card {
+    backdrop-filter: blur(10px);
+    background: rgba(255, 255, 255, 0.95);
+}
+.input-focus:focus {
+    box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.2);
+}
+.sidebar {
+    background: linear-gradient(180deg, #1e3a8a 0%, #3730a3 100%);
+    z-index: 10;
+}
+.contenu {
+    margin-left: 16rem;
+}
+.gradient-bg {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+}
+.metric-card {
+    background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+}
+.card-hover {
+    transition: all 0.3s ease;
+}
+.card-hover:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+}
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible {
+    outline: 3px solid #a5b4fc;
+    outline-offset: 2px;
+}
+
+/* Petits écrans : la barre latérale passe au-dessus du contenu */
+@media (max-width: 768px) {
+    .sidebar {
+        position: static;
+        width: 100%;
+        padding-bottom: 1rem;
+    }
+    .sidebar > div:last-child {
+        position: static;
+    }
+    .contenu {
+        margin-left: 0;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .card-hover, .card-hover:hover {
+        transition: none;
+        transform: none;
+    }
+}

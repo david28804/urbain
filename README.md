@@ -1,73 +1,57 @@
-# Urban Data Dashboard - Kinshasa
+# Urban Data Dashboard - Kinshasa (Kimbanseke)
 
-## 🚀 Point d'Entrée de l'Application
+Tableau de bord des données urbaines de la commune de Kimbanseke :
+infrastructure, social et environnement, calculés à partir de fichiers CSV.
 
-**Le point d'entrée principal est : `index.php`**
+L'application est **100 % HTML / JavaScript** : aucun serveur, aucun PHP, aucune installation.
 
-### 📁 Architecture des Fichiers
+## 🚀 Lancer l'application
+
+Double-cliquez sur `index.html` : elle s'ouvre dans le navigateur.
+
+Identifiants de démonstration : **admin** / **123456789**
+
+## 📁 Fichiers
 
 ```
 urbain/
-├── index.php              # Point d'entrée principal (redirection)
-├── login.php              # Page de connexion
-├── dashboard.php          # Dashboard principal (protégé)
-├── logout.php             # Déconnexion
+├── index.html                    # Page unique : connexion + dashboard
+├── app.js                        # Logique : lecture CSV, calculs, import, décisions
+├── styles.css                    # Styles complémentaires à Tailwind
+├── data.js                       # Données d'origine (GÉNÉRÉ depuis les CSV)
 ├── kimbanseke_infra.csv          # Données infrastructure
 ├── kimbanseke_social.csv         # Données sociales
 ├── kimbanseke_environnement.csv  # Données environnementales
-└── README.md                     # Documentation
+└── outils/generer-donnees.js     # Régénère data.js à partir des CSV
 ```
 
-## 🔐 Système d'Authentification
+### Modifier les données d'origine
 
-### Identifiants de Test
-- **Username:** admin
-- **Password:** 123456789
+Les navigateurs interdisent à une page ouverte par double-clic de lire les
+fichiers voisins. Les CSV sont donc intégrés dans `data.js`. Après avoir
+modifié un CSV, régénérez-le :
 
-### Flux d'Utilisation
-1. Accéder à `index.php` (point d'entrée)
-2. Redirection automatique vers `login.php`
-3. Saisir les identifiants
-4. Accès au `dashboard.php` (protégé)
-5. Déconnexion via `logout.php`
+```
+node outils/generer-donnees.js
+```
 
-## 📊 Fonctionnalités
+## 📊 Fonctionnement
 
-### Dashboard Principal
-- **Vue d'ensemble** avec métriques calculées
-- **Analyse Infrastructure** avec graphiques et solutions
-- **Analyse Sociale** avec indicateurs et recommandations
-- **Analyse Environnementale** avec problèmes identifiés
-- **Plan d'Action Global** avec priorités
+- **Vue d'ensemble** : moyennes de chaque indicateur, en %.
+- **État des fichiers** : nombre d'enregistrements, taille, date d'import et
+  communes présentes. Un avertissement s'affiche si le fichier ne concerne pas
+  que Kimbanseke.
+- **Décisions** : un verdict coloré par indicateur. Les seuils sont définis
+  dans `DECISIONS`, en haut de `app.js`.
+- **Import** : choisir un secteur et un CSV dans la barre latérale. Le fichier
+  importé est enregistré **dans ce navigateur uniquement** et remplace les
+  données d'origine du secteur. « Revenir aux données d'origine » efface les
+  imports.
 
-### Calculs Automatiques
-- Moyennes calculées depuis les fichiers CSV
-- Seuils d'alerte automatiques
-- Solutions proposées dynamiquement
+### Format des CSV
 
-## 🛠️ Technologies Utilisées
-
-- **Backend:** PHP 7.4+
-- **Frontend:** HTML5, CSS3, JavaScript
-- **Framework CSS:** Tailwind CSS
-- **Graphiques:** Chart.js
-- **Icônes:** FontAwesome
-- **Sécurité:** Sessions PHP
-
-## 🚀 Installation et Utilisation
-
-1. **Cloner/Downloader** le projet
-2. **Configurer** un serveur web (Apache/Nginx) avec PHP
-3. **Placer** les fichiers dans le répertoire web
-4. **Accéder** à `http://votre-domaine/index.php`
-5. **Se connecter** avec admin/123456789
-
-## 📈 Données
-
-L'application lit 3 fichiers CSV (séparateur `,` ou `;`). Les moyennes sont
-recalculées à chaque chargement du dashboard. Un import est refusé s'il manque
-une colonne attendue. Les noms de colonnes ne tiennent compte ni des majuscules
-ni des accents.
+Séparateur `,` ou `;`. Les noms de colonnes ne tiennent compte ni des
+majuscules ni des accents. Un import est refusé s'il manque une colonne.
 
 | Secteur | Colonnes attendues | Valeurs acceptées |
 |---|---|---|
@@ -79,16 +63,15 @@ Une colonne qui ne contient que des 0/1 (ou oui/non) est affichée en % de « ou
 `Bâtiments` est lu comme un % de bâtiments vétustes ; l'ancien format
 `etat_batiment` (bon/mauvais) est inversé pour donner la même chose.
 
-Les seuils des cartes « Décisions » sont définis dans `DECISIONS`, en haut de
-`dashboard.php`.
+## 🔒 Limites
 
-## 🔒 Sécurité
+- **La connexion n'est pas une vraie protection.** Sans serveur, le mot de
+  passe est écrit dans `app.js`, donc lisible par quiconque ouvre la page. Elle
+  sert seulement à la démonstration.
+- Les imports ne sont pas partagés entre utilisateurs ou appareils. Il faudrait
+  un serveur ou une base de données pour cela.
 
-- Authentification obligatoire
-- Sessions PHP sécurisées
-- Protection contre l'accès direct aux fichiers sensibles
-- Validation des données d'entrée
+## 🛠️ Technologies
 
-## 📝 Notes
-
-- Tous les calculs sont effectués côté serveur en PHP
+HTML5, JavaScript (sans framework), Tailwind CSS 2 et FontAwesome via CDN.
+L'ancienne version PHP reste disponible dans l'historique Git.

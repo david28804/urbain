@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Urban Data Dashboard - Kimbanseke</title>
+    <meta name="claude:search" content="Tableau de bord de données urbaines pour une commune de Kinshasa. On se connecte, puis on consulte des indicateurs d'infrastructure, sociaux et environnementaux calculés à partir de fichiers CSV, avec des cartes de décision colorées. Barre latérale bleue, import de CSV par secteur.">
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="bg-gray-50">
+
+    <!-- ===================== Connexion ===================== -->
+    <div id="ecran-login" class="login-bg min-h-screen flex items-center justify-center py-12 px-4 hidden">
+        <div class="max-w-md w-full space-y-8">
+            <div class="text-center">
+                <div class="mx-auto h-16 w-16 bg-white rounded-full flex items-center justify-center shadow-lg mb-6">
+                    <i class="fas fa-city text-3xl text-purple-600"></i>
+                </div>
+                <h2 class="text-3xl font-bold text-white mb-2">Urban Data Dashboard</h2>
+                <p class="text-purple-100">Connectez-vous pour accéder au tableau de bord</p>
+            </div>
+
+            <form id="form-login" class="login-card rounded-xl shadow-2xl p-8 space-y-6">
+                <div id="login-erreur" class="hidden bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    Identifiants incorrects. Veuillez réessayer.
+                </div>
+                <div>
+                    <label for="username" class="block text-sm font-medium text-gray-700 mb-2">Nom d'utilisateur</label>
+                    <input id="username" name="username" type="text" required autocomplete="username"
+                           class="input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                </div>
+                <div>
+                    <label for="password" class="block text-sm font-medium text-gray-700 mb-2">Mot de passe</label>
+                    <input id="password" name="password" type="password" required autocomplete="current-password"
+                           class="input-focus w-full px-4 py-3 border border-gray-300 rounded-lg focus:outline-none focus:border-purple-500">
+                </div>
+                <button type="submit" class="w-full gradient-bg text-white py-3 px-4 rounded-lg font-semibold hover:opacity-90 transition-opacity">
+                    <i class="fas fa-sign-in-alt mr-2"></i>
+                    Se connecter
+                </button>
+                <p class="text-center text-xs text-gray-500">Compte de démonstration : admin / 123456789</p>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================== Dashboard ===================== -->
+    <div id="ecran-dashboard" class="hidden">
+        <!-- Sidebar -->
+        <aside class="sidebar fixed inset-y-0 left-0 w-64 shadow-xl">
+            <div class="flex items-center justify-center h-16 px-6">
+                <i class="fas fa-city text-2xl text-white mr-3"></i>
+                <h1 class="text-xl font-bold text-white">Urban Dashboard</h1>
+            </div>
+
+            <nav class="mt-8 px-6 space-y-2">
+                <a href="#overview" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-chart-pie mr-3"></i> Vue d'ensemble
+                </a>
+                <a href="#decisions" class="flex items-center px-4 py-3 text-white rounded-lg hover:bg-blue-700 transition-colors">
+                    <i class="fas fa-clipboard-check mr-3"></i> Décisions
+                </a>
+            </nav>
+
+            <!-- Import -->
+            <div class="mt-8 px-6">
+                <div class="bg-white bg-opacity-10 rounded-lg p-4">
+                    <h3 class="text-white font-semibold mb-3">
+                        <i class="fas fa-upload mr-2"></i> Import de Données
+                    </h3>
+                    <form id="form-import" class="space-y-3">
+                        <select id="secteur" required class="w-full px-3 py-2 text-sm rounded border-0 bg-white text-gray-800">
+                            <option value="">Secteur</option>
+                        </select>
+                        <input id="fichier" type="file" accept=".csv,text/csv" required
+                               class="w-full text-sm text-white">
+                        <button type="submit" class="w-full bg-white bg-opacity-20 text-white py-2 px-4 rounded text-sm hover:bg-opacity-30 transition-all">
+                            <i class="fas fa-upload mr-2"></i> Importer
+                        </button>
+                    </form>
+                    <button id="btn-reinitialiser" type="button" class="w-full mt-3 text-xs text-blue-100 underline hover:text-white">
+                        Revenir aux données d'origine
+                    </button>
+                </div>
+            </div>
+
+            <div class="absolute bottom-0 w-full p-6 flex items-center justify-between">
+                <span class="text-white text-sm"><i class="fas fa-user-circle mr-2"></i><span id="nom-utilisateur"></span></span>
+                <button id="btn-logout" type="button" class="text-white hover:text-red-300 transition-colors" title="Déconnexion">
+                    <i class="fas fa-sign-out-alt"></i>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Contenu -->
+        <main class="contenu min-h-screen">
+            <header class="gradient-bg text-white py-8 px-8 flex justify-between items-center flex-wrap gap-4">
+                <div>
+                    <h1 class="text-3xl font-bold mb-2">Dashboard Urbain</h1>
+                    <p class="text-blue-100">Analyse des données de <span class="nom-commune"></span> - Kinshasa</p>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm text-blue-100">Bienvenue, <span id="nom-utilisateur-2"></span></p>
+                    <p id="date-du-jour" class="text-xs text-blue-200"></p>
+                </div>
+            </header>
+
+            <div id="message" class="hidden mx-8 mt-6 p-4 rounded-lg"></div>
+
+            <div class="p-8">
+                <section id="overview" class="mb-12">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-chart-pie mr-3 text-blue-600"></i>
+                        Vue d'ensemble - <span class="nom-commune"></span>
+                    </h2>
+                    <div id="cartes-metriques" class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8"></div>
+                    <div id="cartes-fichiers" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </section>
+
+                <section id="decisions" class="mb-12">
+                    <h2 class="text-2xl font-bold text-gray-800 mb-6">
+                        <i class="fas fa-clipboard-check mr-3 text-blue-600"></i>
+                        Décisions
+                    </h2>
+                    <div id="cartes-decisions" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <script src="data.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
