@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Urban Data Dashboard - Kimbanseke</title>
+    <title>Urban Data Dashboard - Kinshasa</title>
     <meta name="claude:search" content="Tableau de bord de données urbaines pour une commune de Kinshasa. On se connecte, puis on consulte des indicateurs d'infrastructure, sociaux et environnementaux calculés à partir de fichiers CSV, avec des cartes de décision colorées. Barre latérale bleue, import de CSV par secteur.">
     <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
@@ -119,6 +119,13 @@
 
             <div id="sb-panneau" class="sb-panneau">
             <div class="sb-defilement">
+                <!-- Commune analysée -->
+                <label for="commune" class="sb-rubrique sb-rubrique-label">Commune</label>
+                <div class="sb-select sb-commune">
+                    <select id="commune"></select>
+                    <i class="fas fa-chevron-down"></i>
+                </div>
+
                 <!-- Navigation -->
                 <p class="sb-rubrique">Navigation</p>
                 <nav class="sb-nav">
@@ -193,7 +200,7 @@
                         <h2 class="titre-section">Sources de données</h2>
                         <div class="panneau">
                             <div class="scroll">
-                                <table class="table-sources">
+                                <table class="table-sources table-empilee">
                                     <thead>
                                         <tr><th>Secteur</th><th>Fichier</th><th class="nombre">Lignes <span class="nom-commune"></span></th><th>Autres communes (ignorées)</th><th class="nombre">Taille</th><th>Import</th></tr>
                                     </thead>
@@ -213,7 +220,7 @@
                 <!-- Page : Historique -->
                 <div class="vue hidden" data-vue="historique" data-titre="Historique des analyses">
                     <div class="titre-ligne">
-                        <p class="intro-vue">Chaque import ajoute une analyse. L'évolution est comparée à l'analyse précédente du même secteur.</p>
+                        <p class="intro-vue">Analyses de <strong class="nom-commune"></strong>. Chaque import ajoute une analyse ; l'évolution est comparée à l'analyse précédente du même secteur.</p>
                         <div id="onglets-historique" class="onglets" role="tablist" aria-label="Secteur de l'historique"></div>
                     </div>
                     <div class="panneau">

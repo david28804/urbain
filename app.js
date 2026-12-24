@@ -6,7 +6,15 @@
     // Configuration
     // -----------------------------------------------------------------------
 
-    const COMMUNE = 'Kimbanseke';
+    // Les 24 communes de Kinshasa. La commune analysée se choisit dans le menu ;
+    // chacune a ses propres données importées et son propre historique.
+    const COMMUNES = [
+        'Bandalungwa', 'Barumbu', 'Bumbu', 'Gombe', 'Kalamu', 'Kasa-Vubu',
+        'Kimbanseke', 'Kinshasa', 'Kintambo', 'Kisenso', 'Lemba', 'Limete',
+        'Lingwala', 'Makala', 'Maluku', 'Masina', 'Matete', 'Mont-Ngafula',
+        'Ndjili', 'Ngaba', 'Ngaliema', 'Ngiri-Ngiri', 'Nsele', 'Selembao',
+    ];
+    const COMMUNE_PAR_DEFAUT = 'Kimbanseke';
 
     // Compte de démonstration. ATTENTION : dans une application 100 % navigateur,
     // ces identifiants sont lisibles par tous ceux qui ouvrent la page. Ce n'est pas
@@ -63,8 +71,9 @@
 
     const TAILLE_MAX = 5 * 1024 * 1024;
     const CLE_SESSION = 'urbain.utilisateur';
-    const CLE_IMPORT = 'urbain.import.'; // + secteur
+    const CLE_IMPORT = 'urbain.import.'; // + commune + '.' + secteur
     const CLE_HISTORIQUE = 'urbain.historique';
+    const CLE_COMMUNE = 'urbain.commune';
 
     // -----------------------------------------------------------------------
     // Stockage (peut être indisponible : on continue sans)
@@ -182,13 +191,33 @@
     // vraies données, ses indicateurs restent vides.
     // -----------------------------------------------------------------------
 
+    // Commune choisie (mémorisée dans ce navigateur)
+    let commune = COMMUNE_PAR_DEFAUT;
+    {
+        const memorisee = lire('localStorage', CLE_COMMUNE);
+        if (COMMUNES.includes(memorisee)) commune = memorisee;
+    }
+
+    function cleImport(secteur, nomCommune = commune) {
+        return CLE_IMPORT + normaliser(nomCommune) + '.' + secteur;
+    }
+
+    // Les imports d'avant le choix de commune (clé sans commune) étaient ceux de Kimbanseke.
+    for (const secteur of Object.keys(SECTEURS)) {
+        const ancien = lire('localStorage', CLE_IMPORT + secteur);
+        if (ancien === null) continue;
+        const nouvelle = cleImport(secteur, COMMUNE_PAR_DEFAUT);
+        if (lire('localStorage', nouvelle) === null) ecrire('localStorage', nouvelle, ancien);
+        effacer('localStorage', CLE_IMPORT + secteur);
+    }
+
     function sourceSecteur(secteur) {
-        const enregistre = lire('localStorage', CLE_IMPORT + secteur);
+        const enregistre = lire('localStorage', cleImport(secteur));
         if (!enregistre) return null;
         try {
             return JSON.parse(enregistre);
         } catch (e) {
-            effacer('localStorage', CLE_IMPORT + secteur);
+            effacer('localStorage', cleImport(secteur));
             return null;
         }
     }
@@ -235,14 +264,14 @@
         boite.innerHTML = `<i class="fas ${icones[type]}"></i><span>${echapper(texte)}</span>`;
     }
 
-    // Ne garde que les lignes de la commune choisie (COMMUNE).
+    // Ne garde que les lignes de la commune choisie.
     // Comparaison sans tenir compte des majuscules, accents ni espaces.
     // Un fichier sans colonne "commune" est considéré comme entièrement de la commune.
     function filtrerCommune(csv) {
         if (!csv.entetes.includes('commune')) {
             return { csv, ignorees: 0, autres: [] };
         }
-        const cible = normaliser(COMMUNE);
+        const cible = normaliser(commune);
         const retenues = [], autres = new Set();
         for (const ligne of csv.lignes) {
             if (normaliser(ligne.commune) === cible) retenues.push(ligne);
@@ -279,7 +308,7 @@
             const info = infos[secteur];
             const sousTitre = !info ? 'Aucune donnée importée'
                 : info.retenues ? `${info.retenues} enregistrement${info.retenues > 1 ? 's' : ''}`
-                : `Aucune donnée collectée pour ${COMMUNE}`;
+                : `Aucune donnée collectée pour ${commune}`;
             return `
             <div class="carte" style="--c:${s.couleur}">
                 <div class="carte-entete">
@@ -346,18 +375,18 @@
         // Sources de données
         $('lignes-sources').innerHTML = Object.entries(SECTEURS).map(([secteur, s]) => {
             const info = infos[secteur];
-            const debut = `<td class="secteur" style="--c:${s.couleur}"><i class="fas ${s.icon}"></i>${s.label}</td>`;
+            const debut = `<td class="secteur titre-fiche" style="--c:${s.couleur}"><i class="fas ${s.icon}"></i>${s.label}</td>`;
             if (!info) {
                 return `<tr>${debut}<td colspan="5" class="vide">Aucun fichier importé</td></tr>`;
             }
             const autres = info.autres.slice(0, 3).map(echapper).join(', ')
                 + (info.autres.length > 3 ? ` et ${info.autres.length - 3} autres` : '');
             return `<tr>${debut}
-                <td><code>${echapper(info.nom)}</code></td>
-                <td class="nombre ${info.retenues ? '' : 'manquant'}">${info.retenues} sur ${info.total}</td>
-                <td>${info.ignorees ? `${info.ignorees} ligne${info.ignorees > 1 ? 's' : ''} : ${autres}` : '—'}</td>
-                <td class="nombre">${(Math.round(info.taille / 102.4) / 10).toLocaleString('fr-FR')} KB</td>
-                <td>${echapper(info.date)}</td>
+                <td data-label="Fichier"><code>${echapper(info.nom)}</code></td>
+                <td data-label="Lignes ${echapper(commune)}" class="nombre ${info.retenues ? '' : 'manquant'}">${info.retenues} sur ${info.total}</td>
+                <td data-label="Autres communes" class="texte-long">${info.ignorees ? `${info.ignorees} ligne${info.ignorees > 1 ? 's' : ''} : ${autres}` : '—'}</td>
+                <td data-label="Taille" class="nombre">${(Math.round(info.taille / 102.4) / 10).toLocaleString('fr-FR')} KB</td>
+                <td data-label="Import" class="date">${echapper(info.date)}</td>
             </tr>`;
         }).join('');
 
@@ -382,6 +411,7 @@
         liste.push({
             id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
             date: Date.now(),
+            commune,
             secteur,
             fichier: nomFichier,
             lignes: csvCommune.lignes.length,
@@ -396,6 +426,13 @@
 
     let ongletHistorique = 'infrastructure';
 
+    // À l'ouverture (ou au changement de commune), l'historique montre le secteur
+    // de la dernière analyse plutôt qu'un onglet vide.
+    function choisirOngletParDefaut() {
+        const derniere = historiqueCommune().sort((a, b) => b.date - a.date)[0];
+        ongletHistorique = derniere && SECTEURS[derniere.secteur] ? derniere.secteur : 'infrastructure';
+    }
+
     // Écart avec l'analyse précédente, coloré selon que la hausse est bonne ou non
     function ecart(valeur, precedente, hausseBonne) {
         if (valeur === null || precedente === null || precedente === undefined) return '';
@@ -406,8 +443,13 @@
         return `<span class="ecart ${mieux ? 'mieux' : 'moins-bien'}">${signe}${diff.toLocaleString('fr-FR')} pt</span>`;
     }
 
+    // Analyses de la commune choisie (les anciennes, sans commune, sont celles de Kimbanseke)
+    function historiqueCommune() {
+        return lireHistorique().filter(a => (a.commune || COMMUNE_PAR_DEFAUT) === commune);
+    }
+
     function rendreHistorique() {
-        const historique = lireHistorique();
+        const historique = historiqueCommune();
 
         $('onglets-historique').innerHTML = Object.entries(SECTEURS).map(([cle, s]) => `
             <button type="button" class="onglet" role="tab" data-secteur="${cle}" style="--c:${s.couleur}"
@@ -422,11 +464,11 @@
 
         if (!analyses.length) {
             $('historique-contenu').innerHTML = `<p class="historique-vide"><i class="fas fa-clock-rotate-left"></i>
-                Aucune analyse enregistrée pour ce secteur. Chaque import ajoutera une ligne ici.</p>`;
+                Aucune analyse enregistrée pour ce secteur à ${echapper(commune)}. Chaque import ajoutera une ligne ici.</p>`;
             return;
         }
 
-        $('historique-contenu').innerHTML = `<div class="scroll"><table class="table-sources">
+        $('historique-contenu').innerHTML = `<div class="scroll"><table class="table-sources table-empilee">
             <thead><tr>
                 <th>Date</th><th>Fichier</th><th class="nombre">Lignes</th>
                 ${indicateurs.map(([, ind]) => `<th class="nombre">${ind.label}</th>`).join('')}
@@ -435,15 +477,15 @@
             <tbody>${analyses.map((a, i) => {
                 const precedente = analyses[i + 1]; // l'analyse juste avant dans le temps
                 return `<tr>
-                    <td class="date">${formaterDate(new Date(a.date))}${i === 0 ? '<br><span class="dernier">Dernière</span>' : ''}</td>
-                    <td><code>${echapper(a.fichier)}</code></td>
-                    <td class="nombre">${Number(a.lignes) || 0}</td>
+                    <td class="date titre-fiche">${formaterDate(new Date(a.date))}${i === 0 ? ' <span class="dernier">Dernière</span>' : ''}</td>
+                    <td data-label="Fichier"><code>${echapper(a.fichier)}</code></td>
+                    <td data-label="Lignes" class="nombre">${Number(a.lignes) || 0}</td>
                     ${indicateurs.map(([cle, ind]) => {
                         const v = a.valeurs && typeof a.valeurs[cle] === 'number' ? a.valeurs[cle] : null;
                         const p = precedente && precedente.valeurs && typeof precedente.valeurs[cle] === 'number' ? precedente.valeurs[cle] : null;
-                        return `<td class="nombre"><span class="valeur">${formaterPct(v)}</span>${ecart(v, p, ind.hausseBonne)}</td>`;
+                        return `<td data-label="${ind.label}" class="nombre"><span class="cellule"><span class="valeur">${formaterPct(v)}</span>${ecart(v, p, ind.hausseBonne)}</span></td>`;
                     }).join('')}
-                    <td><button type="button" class="btn-supprimer" data-id="${echapper(a.id)}" aria-label="Supprimer cette analyse">
+                    <td class="actions"><button type="button" class="btn-supprimer" data-id="${echapper(a.id)}" aria-label="Supprimer cette analyse">
                         <i class="fas fa-trash-can"></i></button></td>
                 </tr>`;
             }).join('')}</tbody>
@@ -488,11 +530,30 @@
             $('nom-utilisateur').textContent = utilisateur;
             $('avatar').textContent = utilisateur.charAt(0).toUpperCase();
             $('date-du-jour').textContent = formaterDate(new Date());
+            choisirOngletParDefaut();
             rendre();
         }
     }
 
-    document.querySelectorAll('.nom-commune').forEach(el => { el.textContent = COMMUNE; });
+    function afficherNomCommune() {
+        document.querySelectorAll('.nom-commune').forEach(el => { el.textContent = commune; });
+    }
+    afficherNomCommune();
+
+    // Choix de la commune
+    $('commune').innerHTML = COMMUNES.map(c => `<option value="${echapper(c)}">${echapper(c)}</option>`).join('');
+    $('commune').value = commune;
+    $('commune').addEventListener('change', () => {
+        if (!COMMUNES.includes($('commune').value)) return;
+        commune = $('commune').value;
+        ecrire('localStorage', CLE_COMMUNE, commune);
+        afficherNomCommune();
+        $('message').className = 'hidden';
+        choisirOngletParDefaut();
+        rendre();
+        afficherPage(); // met à jour le titre de l'onglet
+    });
+
     $('secteur').insertAdjacentHTML('beforeend',
         Object.entries(SECTEURS).map(([cle, s]) => `<option value="${cle}">${s.label}</option>`).join(''));
 
@@ -572,10 +633,15 @@
             }
             const filtre = filtrerCommune(csv);
             if (!filtre.csv.lignes.length) {
-                return afficherMessage(`Ce fichier ne contient aucune ligne pour la commune ${COMMUNE} (colonne « commune »). Import annulé.`, 'erreur');
+                // Aide : indiquer quelles communes le fichier contient
+                const presentes = filtre.autres.filter(c => c !== '(sans commune)');
+                const aide = presentes.length
+                    ? ` Il contient des données de : ${presentes.slice(0, 3).join(', ')}${presentes.length > 3 ? ` et ${presentes.length - 3} autres` : ''}. Choisissez la bonne commune dans le menu avant d'importer.`
+                    : '';
+                return afficherMessage(`Ce fichier ne contient aucune ligne pour la commune ${commune} (colonne « commune »). Import annulé.${aide}`, 'erreur');
             }
             const enregistrement = JSON.stringify({ texte, nom: fichier.name, date: Date.now() });
-            const sauve = ecrire('localStorage', CLE_IMPORT + secteur, enregistrement);
+            const sauve = ecrire('localStorage', cleImport(secteur), enregistrement);
             if (!sauve) {
                 return afficherMessage("Le navigateur refuse d'enregistrer le fichier (stockage plein ou désactivé).", 'erreur');
             }
@@ -585,7 +651,7 @@
             afficherNomFichier();
             rendre();
             const n = filtre.csv.lignes.length;
-            afficherMessage(`Fichier importé pour le secteur ${SECTEURS[secteur].label} : ${n} ligne${n > 1 ? 's' : ''} ${COMMUNE} retenue${n > 1 ? 's' : ''}`
+            afficherMessage(`Fichier importé pour le secteur ${SECTEURS[secteur].label} : ${n} ligne${n > 1 ? 's' : ''} ${commune} retenue${n > 1 ? 's' : ''}`
                 + (filtre.ignorees ? `, ${filtre.ignorees} ligne${filtre.ignorees > 1 ? 's' : ''} d'autres communes ignorée${filtre.ignorees > 1 ? 's' : ''}` : '')
                 + (historise ? ". Analyse ajoutée à l'historique." : ". L'analyse n'a pas pu être ajoutée à l'historique (stockage plein)."), 'succes');
         };
@@ -644,7 +710,7 @@
         });
         const vue = document.querySelector(`.vue[data-vue="${page}"]`);
         $('titre-page').textContent = vue.dataset.titre;
-        document.title = `${vue.dataset.titre} - Urban Dashboard ${COMMUNE}`;
+        document.title = `${vue.dataset.titre} - Urban Dashboard ${commune}`;
         // Le résumé (qui renvoie vers Décisions) n'est affiché que sur la vue d'ensemble
         $('resume').classList.toggle('hidden', page !== 'ensemble');
         if (demande === 'sources') {
@@ -675,9 +741,9 @@
         attenteConfirmation = null;
         bouton.innerHTML = TEXTE_EFFACER;
         bouton.classList.remove('a-confirmer');
-        Object.keys(SECTEURS).forEach(s => effacer('localStorage', CLE_IMPORT + s));
+        Object.keys(SECTEURS).forEach(s => effacer('localStorage', cleImport(s)));
         rendre();
-        afficherMessage('Toutes les données importées ont été effacées.', 'succes');
+        afficherMessage(`Les données importées pour ${commune} ont été effacées (l'historique est conservé).`, 'succes');
     });
 
     montrer(lire('sessionStorage', CLE_SESSION));

@@ -1,7 +1,7 @@
-# Urban Data Dashboard - Kinshasa (Kimbanseke)
+# Urban Data Dashboard - Kinshasa
 
-Tableau de bord des données urbaines de la commune de Kimbanseke :
-infrastructure, social et environnement, calculés à partir de fichiers CSV.
+Tableau de bord des données urbaines d'une commune de Kinshasa (Kimbanseke par
+défaut) : infrastructure, social et environnement, calculés à partir de fichiers CSV.
 
 L'application est **100 % HTML / JavaScript** : aucun serveur, aucun PHP, aucune installation.
 
@@ -27,17 +27,21 @@ urbain/
 indicateur affiche « — » tant que les données réellement collectées pour le
 secteur n'ont pas été importées.
 
-L'application traite **uniquement les données de la commune choisie**, définie
-par `COMMUNE` en haut de `app.js` (aujourd'hui Kimbanseke). Dans chaque CSV,
-seules les lignes dont la colonne `commune` vaut Kimbanseke sont prises en
+L'application traite **uniquement les données de la commune choisie** dans le
+menu « Commune » (les 24 communes de Kinshasa, Kimbanseke par défaut ; le choix
+est mémorisé). Chaque commune a ses propres données importées et son propre
+historique : changer de commune ne mélange rien. Dans chaque CSV, seules les
+lignes dont la colonne `commune` correspond à la commune choisie sont prises en
 compte ; les autres sont ignorées et listées dans « Sources de données ». La
 comparaison ne tient pas compte des majuscules, des accents ni des espaces.
-Un fichier importé sans aucune ligne Kimbanseke est refusé.
+Un fichier importé sans aucune ligne de la commune choisie est refusé ; le
+message indique alors les communes que le fichier contient.
 
 - **Import** : choisir un secteur et un CSV dans la barre latérale. Le fichier
   est enregistré **dans ce navigateur uniquement** et remplace les données
-  précédentes du secteur. « Effacer les données importées » (deux clics) remet
-  tout à vide.
+  précédentes du secteur pour la commune choisie. « Effacer les données
+  importées » (deux clics) remet à vide la commune choisie.
+
 L'application a **trois pages**, accessibles depuis le menu (chacune a sa
 propre adresse : `#ensemble`, `#decisions`, `#historique`) :
 
@@ -47,16 +51,19 @@ propre adresse : `#ensemble`, `#decisions`, `#historique`) :
   affiche le nombre d'alertes. Les seuils sont définis dans `DECISIONS`, en
   haut de `app.js`.
 - **Historique des analyses** (`#historique`) : chaque import réussi enregistre ses résultats
-  (date, fichier, lignes Kimbanseke, valeur de chaque indicateur). Un onglet
+  (date, commune, fichier, lignes retenues, valeur de chaque indicateur). Un onglet
   par secteur affiche les analyses de la plus récente à la plus ancienne, avec
   l'évolution depuis la précédente : en vert si c'est une amélioration (ex.
   chômage en baisse), en rouge sinon. Une analyse se supprime en deux clics.
   « Effacer les données importées » ne touche pas à l'historique.
-- **Sources de données** : fichier importé, lignes Kimbanseke retenues, lignes
+- **Sources de données** : fichier importé, lignes de la commune retenues, lignes
   d'autres communes ignorées, taille et date d'import.
 
 Les fichiers du dossier `exemples/` servent seulement à essayer l'import :
-ils contiennent surtout des données d'autres communes.
+`kimbanseke_infra.csv` contient quelques lignes Kimbanseke ; les fichiers
+social et environnement contiennent des données de Bandalungwa (choisir cette
+commune pour les essayer).
+
 ### Format des CSV
 
 Séparateur `,` ou `;`. Les noms de colonnes ne tiennent compte ni des
