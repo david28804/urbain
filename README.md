@@ -12,13 +12,10 @@ urbain/
 ├── login.php              # Page de connexion
 ├── dashboard.php          # Dashboard principal (protégé)
 ├── logout.php             # Déconnexion
-├── bandalungwa_infra.csv  # Données infrastructure
-├── bandalungwa_social.csv # Données sociales
-├── bandalungwa_environnement.csv # Données environnementales
-├── index.html             # Ancien dashboard (obsolète)
-├── app.js                 # Ancien JavaScript (obsolète)
-├── styles.css             # Anciens styles (obsolète)
-└── README.md              # Documentation
+├── kimbanseke_infra.csv          # Données infrastructure
+├── kimbanseke_social.csv         # Données sociales
+├── kimbanseke_environnement.csv  # Données environnementales
+└── README.md                     # Documentation
 ```
 
 ## 🔐 Système d'Authentification
@@ -67,10 +64,23 @@ urbain/
 
 ## 📈 Données
 
-L'application utilise 3 fichiers CSV avec 100 enregistrements chacun :
-- **Infrastructure:** Routes, bâtiments, eau, électricité
-- **Social:** Chômage, éducation, santé, revenus
-- **Environnement:** Déchets, inondations, pollutions
+L'application lit 3 fichiers CSV (séparateur `,` ou `;`). Les moyennes sont
+recalculées à chaque chargement du dashboard. Un import est refusé s'il manque
+une colonne attendue. Les noms de colonnes ne tiennent compte ni des majuscules
+ni des accents.
+
+| Secteur | Colonnes attendues | Valeurs acceptées |
+|---|---|---|
+| Infrastructure | `Routes` (ou `etat_route`), `Bâtiments` (ou `etat_batiment`), `Eau`, `Électricité` | nombre en %, `0`/`1`, `bon`/`mauvais`, `accessible`/`non accessible` |
+| Social | `taux_chomage`, `acces_education`, `acces_sante` | nombre en % |
+| Environnement | `zone_inondable`, `pollution_sonore`, `pollution_visuelle` | `true`/`false` |
+
+Une colonne qui ne contient que des 0/1 (ou oui/non) est affichée en % de « oui ».
+`Bâtiments` est lu comme un % de bâtiments vétustes ; l'ancien format
+`etat_batiment` (bon/mauvais) est inversé pour donner la même chose.
+
+Les seuils des cartes « Décisions » sont définis dans `DECISIONS`, en haut de
+`dashboard.php`.
 
 ## 🔒 Sécurité
 
@@ -81,6 +91,4 @@ L'application utilise 3 fichiers CSV avec 100 enregistrements chacun :
 
 ## 📝 Notes
 
-- L'ancien système (`index.html`, `app.js`) est conservé pour référence
-- Le nouveau système (`*.php`) remplace complètement l'ancien
-- Tous les calculs sont effectués côté serveur en PHP 
+- Tous les calculs sont effectués côté serveur en PHP
